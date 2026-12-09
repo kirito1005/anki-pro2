@@ -1,0 +1,3714 @@
+<!DOCTYPE html>
+<html lang="ja" style="background:#05070c;">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Anki Pro">
+  <meta name="theme-color" id="metaThemeColor" content="#05070c">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="icon" href="icon.png">
+  <title>Anki Pro - 自分専用暗記カード</title>
+
+  <!-- 白飛び完全対策: 最優先インラインスタイル -->
+  <style>
+    html, body {
+      background: #05070c;
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+    }
+  </style>
+
+  <!-- 白飛び完全対策: 初回描画前に保存済みテーマと背景色を同期適用 -->
+  <script>
+    (function () {
+      var bgMap = {
+        dark: '#05070c',
+        chiikawa: '#FFF5F8',
+        usagi: '#FFFBE6',
+        purin: '#FFF6CC',
+        midnight: '#090614'
+      };
+      var savedTheme = 'dark';
+      try {
+        var raw = localStorage.getItem('anki_pro_v2_state') || localStorage.getItem('anki_pro_v1_state');
+        if (raw) {
+          var parsed = JSON.parse(raw);
+          if (parsed && parsed.theme && bgMap[parsed.theme]) {
+            savedTheme = parsed.theme;
+          }
+        }
+      } catch (e) {}
+      var bg = bgMap[savedTheme] || '#05070c';
+      document.documentElement.dataset.theme = savedTheme;
+      document.documentElement.style.backgroundColor = bg;
+      var meta = document.getElementById('metaThemeColor');
+      if (meta) meta.setAttribute('content', bg);
+    })();
+  </script>
+
+  <style>
+    /* =========================================================
+       1. 着せ替えテーマ定義 (5種類)
+       ========================================================= */
+    :root,
+    [data-theme="dark"] {
+      --bg-base: #05070c;
+      --bg-card: #0f1624;
+      --bg-elevated: #182235;
+      --bg-input: #0a0f1a;
+      --bg-header: rgba(5, 7, 12, 0.9);
+      --bg-nav: rgba(10, 14, 24, 0.95);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text-main: #f3f6fc;
+      --text-sub: #94a3b8;
+      --text-muted: #64748b;
+      --accent: #22d3ee;
+      --accent-2: #6366f1;
+      --accent-soft: rgba(34, 211, 238, 0.15);
+      --accent-glow: rgba(34, 211, 238, 0.35);
+      --accent-text: #041016;
+      --c-new: #38bdf8;
+      --c-learn: #f87171;
+      --c-review: #34d399;
+      --c-again: #ef4444;
+      --c-hard: #f59e0b;
+      --c-good: #10b981;
+      --c-easy: #38bdf8;
+      --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.38);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      color-scheme: dark;
+    }
+
+    [data-theme="chiikawa"] {
+      --bg-base: #FFF5F8;
+      --bg-card: #FFFFFF;
+      --bg-elevated: #FFF9FB;
+      --bg-input: #FFF6FA;
+      --bg-header: rgba(255, 245, 248, 0.92);
+      --bg-nav: rgba(255, 255, 255, 0.96);
+      --border: #FFC4DA;
+      --border-strong: #FFA3C6;
+      --text-main: #4A333B;
+      --text-sub: #8A6573;
+      --text-muted: #B08D9A;
+      --accent: #FF7AA8;
+      --accent-2: #7CC8F8;
+      --accent-soft: rgba(255, 122, 168, 0.16);
+      --accent-glow: rgba(255, 122, 168, 0.35);
+      --accent-text: #FFFFFF;
+      --c-new: #2589E6;
+      --c-learn: #E6486B;
+      --c-review: #289E6A;
+      --c-again: #E84A70;
+      --c-hard: #E58A00;
+      --c-good: #289E6A;
+      --c-easy: #2589E6;
+      --shadow-card: 0 8px 24px rgba(255, 122, 168, 0.13);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      color-scheme: light;
+    }
+
+    [data-theme="usagi"] {
+      --bg-base: #FFFBE6;
+      --bg-card: #FFFDF4;
+      --bg-elevated: #FFF6CC;
+      --bg-input: #FFFFFF;
+      --bg-header: rgba(255, 251, 230, 0.92);
+      --bg-nav: rgba(255, 253, 244, 0.96);
+      --border: #FFD966;
+      --border-strong: #E8B931;
+      --text-main: #473524;
+      --text-sub: #856B4E;
+      --text-muted: #AE9476;
+      --accent: #F2A900;
+      --accent-2: #FF7043;
+      --accent-soft: rgba(242, 169, 0, 0.18);
+      --accent-glow: rgba(255, 112, 67, 0.35);
+      --accent-text: #FFFFFF;
+      --c-new: #1E7EC8;
+      --c-learn: #D9483B;
+      --c-review: #2A8F52;
+      --c-again: #D9483B;
+      --c-hard: #D98A00;
+      --c-good: #2A8F52;
+      --c-easy: #1E7EC8;
+      --shadow-card: 0 8px 24px rgba(242, 169, 0, 0.14);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      color-scheme: light;
+    }
+
+    [data-theme="purin"] {
+      --bg-base: #FFF6CC;
+      --bg-card: #FFFDF2;
+      --bg-elevated: #FFF0B3;
+      --bg-input: #FFFFFF;
+      --bg-header: rgba(255, 246, 204, 0.92);
+      --bg-nav: rgba(255, 253, 242, 0.96);
+      --border: #E8C57B;
+      --border-strong: #C99A49;
+      --text-main: #4A2E19;
+      --text-sub: #7D5538;
+      --text-muted: #A67E5E;
+      --accent: #6B3E1E;
+      --accent-2: #F2B705;
+      --accent-soft: rgba(107, 62, 30, 0.12);
+      --accent-glow: rgba(242, 183, 5, 0.36);
+      --accent-text: #FFFDF2;
+      --c-new: #1E72B8;
+      --c-learn: #C93B3B;
+      --c-review: #2E8547;
+      --c-again: #C93B3B;
+      --c-hard: #C47A16;
+      --c-good: #2E8547;
+      --c-easy: #1E72B8;
+      --shadow-card: 0 8px 24px rgba(107, 62, 30, 0.12);
+      --radius-lg: 24px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+      color-scheme: light;
+    }
+
+    [data-theme="midnight"] {
+      --bg-base: #090614;
+      --bg-card: #140f28;
+      --bg-elevated: #1e163c;
+      --bg-input: #0d091d;
+      --bg-header: rgba(9, 6, 20, 0.9);
+      --bg-nav: rgba(14, 10, 30, 0.95);
+      --border: rgba(192, 132, 252, 0.16);
+      --border-strong: rgba(192, 132, 252, 0.32);
+      --text-main: #f5f3ff;
+      --text-sub: #a59ec9;
+      --text-muted: #6c6591;
+      --accent: #a855f7;
+      --accent-2: #ec4899;
+      --accent-soft: rgba(168, 85, 247, 0.18);
+      --accent-glow: rgba(236, 72, 153, 0.4);
+      --accent-text: #ffffff;
+      --c-new: #60a5fa;
+      --c-learn: #fb7185;
+      --c-review: #34d399;
+      --c-again: #fb7185;
+      --c-hard: #fbbf24;
+      --c-good: #34d399;
+      --c-easy: #60a5fa;
+      --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.45);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      color-scheme: dark;
+    }
+
+    /* =========================================================
+       2. ベース & スプラッシュ画面
+       ========================================================= */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      background-color: var(--bg-base);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    #appSplash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background-color: var(--bg-base);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+    #appSplash.fade-out {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-ring {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 4px solid var(--border);
+      border-top-color: var(--accent);
+      border-right-color: var(--accent-2);
+      box-shadow: 0 0 22px var(--accent-glow);
+      animation: spin 0.8s linear infinite;
+    }
+    .splash-label {
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--text-sub);
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* =========================================================
+       3. iPhone 16 ダイナミックアイランド完全回避ヘッダー
+       ========================================================= */
+    .safe-top-shield {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: max(env(safe-area-inset-top, 0px), 14px);
+      background: var(--bg-base);
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 90;
+      background: var(--bg-header);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding-top: calc(env(safe-area-inset-top, 0px) + 18px);
+      padding-bottom: 12px;
+      padding-left: 16px;
+      padding-right: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    @media all and (display-mode: standalone) {
+      .app-header {
+        padding-top: calc(max(env(safe-area-inset-top, 0px), 56px) + 12px);
+      }
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .mascot-badge {
+      width: 38px;
+      height: 38px;
+      min-width: 38px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px var(--accent-soft);
+      overflow: hidden;
+    }
+    .header-titles {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .app-title {
+      font-size: 17px;
+      font-weight: 900;
+      margin: 0;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .app-tagline {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .theme-quick-btn {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 8px 13px;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+      min-height: 38px;
+    }
+    .theme-quick-btn:active { transform: scale(0.95); }
+
+    /* =========================================================
+       4. メイン領域 & カード共通
+       ========================================================= */
+    .app-main {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 14px 14px calc(94px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .tab-view {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      animation: fadeUp 0.18s ease;
+    }
+    .tab-view.active { display: flex; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 800;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .card-sub {
+      font-size: 11px;
+      color: var(--text-sub);
+      margin: 2px 0 0;
+      line-height: 1.4;
+    }
+
+    /* =========================================================
+       5. ボタン・フォーム
+       ========================================================= */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 11px 16px;
+      min-height: 44px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.13s ease, opacity 0.13s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: var(--accent-text);
+      box-shadow: 0 6px 18px var(--accent-soft);
+    }
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      border: 1.5px solid var(--border-strong);
+    }
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      color: var(--c-again);
+      border: 1.5px solid rgba(239, 68, 68, 0.35);
+    }
+    .btn-sm {
+      padding: 7px 12px;
+      min-height: 36px;
+      font-size: 12px;
+    }
+    .btn-full { width: 100%; }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+    .field-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .field label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+    .input, .select, .textarea {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      padding: 11px 12px;
+      font-size: 15px;
+      font-family: inherit;
+      outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--accent); }
+    .textarea {
+      min-height: 76px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    /* =========================================================
+       6. デッキ一覧画面
+       ========================================================= */
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .summary-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 8px;
+      text-align: center;
+    }
+    .summary-val {
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1.1;
+    }
+    .summary-lbl {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-top: 3px;
+    }
+
+    .deck-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .deck-item {
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      transition: border-color 0.16s ease, transform 0.14s ease;
+    }
+    .deck-item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+    }
+    .deck-item-top:active { opacity: 0.8; }
+    .deck-name-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .deck-name {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0;
+      color: var(--text-main);
+    }
+    .deck-audio-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-sub);
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.14s ease;
+    }
+    .deck-audio-pill.on {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .deck-audio-pill:active { transform: scale(0.94); }
+    .deck-meta {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-top: 4px;
+    }
+    .deck-counts {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .cnt-pill {
+      min-width: 28px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      text-align: center;
+    }
+    .cnt-new { background: color-mix(in srgb, var(--c-new) 18%, var(--bg-card)); color: var(--c-new); }
+    .cnt-learn { background: color-mix(in srgb, var(--c-learn) 18%, var(--bg-card)); color: var(--c-learn); }
+    .cnt-rev { background: color-mix(in srgb, var(--c-review) 18%, var(--bg-card)); color: var(--c-review); }
+
+    .deck-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+    }
+    .deck-actions .btn { flex: 1; min-height: 38px; padding: 7px 10px; font-size: 12px; }
+    .deck-icon-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text-sub);
+      border-radius: 9px;
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .deck-icon-btn.del { color: var(--c-again); }
+
+    /* =========================================================
+       7. 学習画面（フルスクリーンオーバーレイ）
+       ========================================================= */
+    .study-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: var(--bg-base);
+      display: none;
+      flex-direction: column;
+    }
+    .study-overlay.open { display: flex; }
+
+    .study-header {
+      padding-top: calc(env(safe-area-inset-top, 0px) + 16px);
+      padding-bottom: 10px;
+      padding-left: 12px;
+      padding-right: 12px;
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    @media all and (display-mode: standalone) {
+      .study-header {
+        padding-top: calc(max(env(safe-area-inset-top, 0px), 56px) + 10px);
+      }
+    }
+    .study-title {
+      font-size: 14px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+      text-align: center;
+    }
+    .study-hdr-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .study-icon-btn {
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--border-strong);
+      color: var(--text-main);
+      border-radius: 10px;
+      min-width: 36px;
+      height: 36px;
+      padding: 0 9px;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .study-icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .study-icon-btn.audio-on {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .study-queue-bar {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 900;
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border);
+    }
+    .study-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      max-width: 560px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .flashcard {
+      width: 100%;
+      min-height: 290px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 24px 20px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+    }
+    .fc-type-badge {
+      position: absolute;
+      top: 12px;
+      left: 14px;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      color: var(--text-sub);
+      border: 1px solid var(--border);
+    }
+    .fc-audio-btn {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .fc-front {
+      font-size: 24px;
+      font-weight: 900;
+      text-align: center;
+      line-height: 1.5;
+      word-break: break-word;
+      margin-top: 24px;
+      white-space: pre-wrap;
+    }
+    .cloze-blank {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-bottom: 2.5px solid var(--accent);
+      padding: 0 8px;
+      border-radius: 6px;
+      font-weight: 900;
+    }
+    .cloze-revealed {
+      display: inline-block;
+      background: color-mix(in srgb, var(--c-review) 20%, var(--bg-card));
+      color: var(--c-review);
+      padding: 0 8px;
+      border-radius: 6px;
+      font-weight: 900;
+    }
+    .fc-divider {
+      height: 1.5px;
+      background: var(--border);
+      margin: 18px 0;
+    }
+    .fc-back {
+      font-size: 20px;
+      font-weight: 800;
+      text-align: center;
+      color: var(--accent);
+      line-height: 1.55;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .fc-example-box {
+      margin-top: 14px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+    }
+    .fc-example-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .fc-example-lbl {
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--text-muted);
+      letter-spacing: 0.04em;
+    }
+    .fc-example-audio {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .fc-example-en {
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.55;
+      color: var(--text-main);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .fc-example-ja {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--border);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.55;
+      color: var(--text-sub);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .fc-note {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      line-height: 1.6;
+      color: var(--text-sub);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* 待機クールダウン / 完了画面 */
+    .study-state-box {
+      width: 100%;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 28px 20px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+    }
+    .countdown-num {
+      font-size: 42px;
+      font-weight: 900;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      margin: 10px 0;
+    }
+
+    .study-footer {
+      padding: 12px 14px max(env(safe-area-inset-bottom, 0px), 16px);
+      background: var(--bg-nav);
+      border-top: 1px solid var(--border);
+      max-width: 560px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .rate-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .rate-btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 10px 4px;
+      min-height: 56px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      font-family: inherit;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 13px;
+    }
+    .rate-btn:active { transform: scale(0.95); }
+    .rate-btn small { font-size: 10px; font-weight: 700; opacity: 0.92; }
+    .rate-again { background: var(--c-again); }
+    .rate-hard { background: var(--c-hard); }
+    .rate-good { background: var(--c-good); }
+    .rate-easy { background: var(--c-easy); }
+
+    /* =========================================================
+       8. 追加タブ（3モード切替・AI補完・AI一括・インポート）
+       ========================================================= */
+    .seg-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg-elevated);
+      padding: 5px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+    .seg-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-sub);
+      border-radius: 10px;
+      padding: 9px 4px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .seg-btn.active {
+      background: var(--accent);
+      color: var(--accent-text);
+      box-shadow: 0 3px 10px var(--accent-soft);
+    }
+
+    .sub-panel { display: none; }
+    .sub-panel.active { display: block; }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+    .chip-btn {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .chip-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .ai-assist-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+      margin-bottom: 12px;
+    }
+    .ai-genre-select {
+      width: 118px;
+      flex-shrink: 0;
+      background: var(--bg-input);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      padding: 0 8px;
+      font-size: 12px;
+      font-weight: 800;
+      font-family: inherit;
+      outline: none;
+    }
+
+    .photo-preview-box {
+      display: none;
+      margin-top: 8px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-input);
+    }
+    .photo-preview-box.show { display: block; }
+    .photo-preview-box img {
+      width: 100%;
+      max-height: 200px;
+      object-fit: contain;
+      display: block;
+    }
+
+    .preview-card-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+      max-height: 360px;
+      overflow-y: auto;
+    }
+    .preview-card-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+    .preview-card-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* =========================================================
+       9. 管理タブ & 統計・設定タブ
+       ========================================================= */
+    .browser-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px;
+      margin-bottom: 8px;
+    }
+
+    .kpi-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .kpi-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 13px;
+    }
+    .kpi-val { font-size: 22px; font-weight: 900; }
+    .kpi-val.accent { color: var(--accent); }
+    .kpi-lbl { font-size: 11px; font-weight: 700; color: var(--text-sub); margin-top: 3px; }
+
+    .status-bar {
+      display: flex;
+      height: 14px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--bg-elevated);
+      margin: 10px 0 8px;
+    }
+    .status-seg { height: 100%; transition: width 0.35s ease; }
+    .status-legend {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-sub);
+    }
+
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 4px;
+      height: 135px;
+      padding-top: 16px;
+    }
+    .bar-col {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+    }
+    .bar-track {
+      width: 100%;
+      max-width: 18px;
+      flex: 1;
+      background: var(--bg-elevated);
+      border-radius: 6px;
+      display: flex;
+      align-items: flex-end;
+      overflow: hidden;
+    }
+    .bar-fill {
+      width: 100%;
+      background: linear-gradient(180deg, var(--accent), var(--accent-2));
+      border-radius: 6px;
+      transition: height 0.3s ease;
+    }
+    .bar-lbl { font-size: 9px; font-weight: 700; color: var(--text-sub); }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .theme-card {
+      background: var(--bg-elevated);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      text-align: center;
+      color: var(--text-main);
+    }
+    .theme-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .theme-preview-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 1.5px solid rgba(0, 0, 0, 0.08);
+    }
+    .theme-name { font-size: 13px; font-weight: 800; }
+    .theme-desc { font-size: 10px; color: var(--text-sub); font-weight: 600; }
+
+    .diag-box {
+      display: none;
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: color-mix(in srgb, var(--c-again) 10%, var(--bg-card));
+      border: 1.5px solid var(--c-again);
+    }
+    .diag-box.show { display: block; }
+    .diag-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .diag-title { font-size: 12px; font-weight: 800; color: var(--c-again); }
+    .diag-hint {
+      font-size: 12px;
+      line-height: 1.55;
+      padding: 9px;
+      border-radius: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+    .diag-pre {
+      margin: 0;
+      padding: 9px;
+      border-radius: 8px;
+      background: #0a0c12;
+      color: #dbe4f0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+      word-break: break-all;
+      max-height: 200px;
+      overflow-y: auto;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .toggle-row:last-child { border-bottom: none; }
+    .switch {
+      width: 48px;
+      height: 28px;
+      flex-shrink: 0;
+      border-radius: 999px;
+      background: var(--border-strong);
+      border: none;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+    .switch::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 0.18s ease;
+    }
+    .switch.on { background: var(--accent); }
+    .switch.on::after { transform: translateX(20px); }
+
+    /* =========================================================
+       10. ボトムナビ・モーダル・トースト
+       ========================================================= */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 90;
+      background: var(--bg-nav);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding-top: 8px;
+      padding-bottom: max(env(safe-area-inset-bottom, 0px), 12px);
+    }
+    .nav-item {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 4px 0;
+      font-family: inherit;
+    }
+    .nav-item svg { width: 22px; height: 22px; stroke-width: 2.2; }
+    .nav-item.active { color: var(--accent); }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 540px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      margin-bottom: env(safe-area-inset-bottom, 0px);
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    #toast {
+      position: fixed;
+      top: calc(max(env(safe-area-inset-top, 0px), 24px) + 64px);
+      left: 50%;
+      transform: translateX(-50%) translateY(-14px);
+      z-index: 300;
+      background: var(--text-main);
+      color: var(--bg-card);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      max-width: 90vw;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <!-- 起動時スプラッシュ -->
+  <div id="appSplash" aria-hidden="true">
+    <div class="splash-ring"></div>
+    <div class="splash-label">Anki Pro</div>
+  </div>
+
+  <!-- iPhone 16 ダイナミックアイランド上部シールド -->
+  <div class="safe-top-shield"></div>
+
+  <!-- ヘッダー -->
+  <header class="app-header">
+    <div class="header-left">
+      <div class="mascot-badge" id="headerMascot"></div>
+      <div class="header-titles">
+        <h1 class="app-title">Anki Pro</h1>
+        <div class="app-tagline" id="headerTagline">忘却曲線で確実に覚える</div>
+      </div>
+    </div>
+    <button class="theme-quick-btn" onclick="openModal('themeModal')" aria-label="着せ替え">
+      <span>🎨</span><span>着せ替え</span>
+    </button>
+  </header>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <main class="app-main">
+    <!-- ==================== TAB 1: 学習 (デッキ一覧) ==================== -->
+    <section class="tab-view active" id="view-decks">
+      <div class="card">
+        <div class="summary-strip">
+          <div class="summary-box">
+            <div class="summary-val" style="color:var(--accent);" id="sumDueTotal">0</div>
+            <div class="summary-lbl">今日の残り</div>
+          </div>
+          <div class="summary-box">
+            <div class="summary-val" id="sumReviewedToday">0</div>
+            <div class="summary-lbl">今日学習済み</div>
+          </div>
+          <div class="summary-box">
+            <div class="summary-val" style="color:var(--c-review);" id="sumStreak">0日</div>
+            <div class="summary-lbl">連続学習</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">デッキ一覧</h2>
+            <p class="card-sub">青:新規 / 赤:学習中 / 緑:復習（🔊でデッキ毎に音声切替）</p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="openDeckModal()">＋ デッキ作成</button>
+        </div>
+        <div class="deck-list" id="deckList"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: 追加 (手動+AI補完 / AI一括 / 取込) ==================== -->
+    <section class="tab-view" id="view-add">
+      <div class="seg-tabs">
+        <button class="seg-btn active" data-add-mode="manual" onclick="switchAddMode('manual')">手動＋AI補完</button>
+        <button class="seg-btn" data-add-mode="ai" onclick="switchAddMode('ai')">✨ AI一括生成</button>
+        <button class="seg-btn" data-add-mode="import" onclick="switchAddMode('import')">Anki/CSV取込</button>
+      </div>
+
+      <!-- Mode A: 手動作成 + 多分野AI補完 -->
+      <div class="card sub-panel active" id="add-panel-manual">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">サクッとカード作成</h2>
+            <p class="card-sub">英単語・資格試験・IT・暗記科目すべてに対応したAI補完付き</p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="mDeckSelect">追加先デッキ</label>
+          <select id="mDeckSelect" class="select"></select>
+        </div>
+
+        <div class="field">
+          <label>カード形式</label>
+          <div class="chip-row">
+            <button type="button" class="chip-btn active" id="typeBasicBtn" onclick="setManualCardType('basic')">通常（表・裏）</button>
+            <button type="button" class="chip-btn" id="typeClozeBtn" onclick="setManualCardType('cloze')">穴埋め（Cloze）</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-row">
+            <label for="mFrontInput" id="mFrontLabel">表面（単語・問題・用語）</label>
+            <button type="button" class="chip-btn" id="btnClozeHelper" style="display:none;" onclick="insertClozeTag('mFrontInput')">穴埋めにする ({{c1::}})</button>
+          </div>
+          <textarea id="mFrontInput" class="textarea" style="min-height:68px;" placeholder="例: resilient / または 減価償却とは？ / git rebase"></textarea>
+        </div>
+
+        <div class="ai-assist-row">
+          <select id="mAiGenre" class="ai-genre-select" aria-label="AI補完ジャンル">
+            <option value="auto">自動判定</option>
+            <option value="lang">英単語・語学</option>
+            <option value="exam">資格・暗記</option>
+            <option value="it">IT・コード</option>
+          </select>
+          <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" id="btnAiAssistSingle" onclick="aiFillSingleCard('manual')">
+            ✨ AIで裏面・例文を自動作成
+          </button>
+        </div>
+
+        <div class="field">
+          <label for="mBackInput">裏面（意味・定義・答え）</label>
+          <textarea id="mBackInput" class="textarea" style="min-height:64px;" placeholder="例: 回復力のある、しなやかな"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="mExampleInput">例文 / 具体例・コード例（任意）</label>
+          <textarea id="mExampleInput" class="textarea" style="min-height:58px;" placeholder="例: Children are often very resilient. / 試験での具体例など"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="mExampleJaInput">日本語訳 / 具体例の補足・ひっかけ（任意）</label>
+          <textarea id="mExampleJaInput" class="textarea" style="min-height:58px;" placeholder="例: 子どもはしばしば非常に回復力がある。"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="mNoteInput">メモ・語源・覚え方のコツ（任意）</label>
+          <textarea id="mNoteInput" class="textarea" style="min-height:56px;" placeholder="例: re(再び) + sil(跳ねる) → 跳ね返る力"></textarea>
+        </div>
+
+        <div class="diag-box" id="addManualDiag">
+          <div class="diag-head">
+            <span class="diag-title">AI補完エラー詳細</span>
+            <button class="btn btn-secondary btn-sm" onclick="copyLastDiag()">コピー</button>
+          </div>
+          <div class="diag-hint" id="addManualDiagHint"></div>
+          <pre class="diag-pre" id="addManualDiagPre"></pre>
+        </div>
+
+        <button class="btn btn-primary btn-full" style="margin-top:6px;" onclick="saveManualCard()">
+          保存して次を追加
+        </button>
+      </div>
+
+      <!-- Mode B: AI一括生成（テキスト / 写真） -->
+      <div class="card sub-panel" id="add-panel-ai">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">✨ AI一括カード生成</h2>
+            <p class="card-sub">ノート・参考書の写真やテキストから一気にカード化します</p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="aiDeckSelect">追加先デッキ</label>
+          <select id="aiDeckSelect" class="select"></select>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+          <div class="field" style="margin:0;">
+            <label for="aiCardType">作成形式</label>
+            <select id="aiCardType" class="select">
+              <option value="basic">通常（一問一答）</option>
+              <option value="cloze">穴埋め（Cloze）</option>
+            </select>
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="aiCardCount">目安枚数</label>
+            <select id="aiCardCount" class="select">
+              <option value="5">5枚</option>
+              <option value="10" selected>10枚</option>
+              <option value="15">15枚</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>📷 写真から作成（カメラ撮影 / ライブラリ）</label>
+          <div style="display:flex; gap:8px;">
+            <label class="btn btn-secondary btn-sm" style="flex:1; cursor:pointer;">
+              写真を選ぶ / 撮る
+              <input type="file" id="aiImageInput" accept="image/*" style="display:none;" onchange="handleAiImageSelect(event)">
+            </label>
+            <button type="button" class="btn btn-danger btn-sm" id="btnClearAiPhoto" style="display:none;" onclick="clearAiPhoto()">写真消去</button>
+          </div>
+          <div class="photo-preview-box" id="aiPhotoPreviewBox">
+            <img id="aiPhotoPreviewImg" alt="選択された画像">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="aiSourceText">テキスト / 覚えたい単語リスト・ノート</label>
+          <textarea id="aiSourceText" class="textarea" style="min-height:92px;" placeholder="例: 英単語リスト、資格テキスト、コード解説などを貼り付け（写真だけでもOK）"></textarea>
+        </div>
+
+        <button class="btn btn-primary btn-full" id="btnRunAiBulk" onclick="runAiBulkGenerate()">
+          ✨ カード候補を生成する
+        </button>
+
+        <div class="diag-box" id="addBulkDiag">
+          <div class="diag-head">
+            <span class="diag-title">AI一括生成エラー詳細</span>
+            <button class="btn btn-secondary btn-sm" onclick="copyLastDiag()">コピー</button>
+          </div>
+          <div class="diag-hint" id="addBulkDiagHint"></div>
+          <pre class="diag-pre" id="addBulkDiagPre"></pre>
+        </div>
+
+        <div id="aiPreviewWrap" style="display:none; margin-top:14px;">
+          <div class="card-head" style="margin-bottom:6px;">
+            <h3 class="card-title" id="aiPreviewTitle">生成された候補</h3>
+            <button class="btn btn-secondary btn-sm" onclick="toggleAllAiPreview()">全選択/解除</button>
+          </div>
+          <div class="preview-card-list" id="aiPreviewList"></div>
+          <button class="btn btn-primary btn-full" style="margin-top:10px;" onclick="commitAiPreviewCards()">
+            選択したカードをまとめて追加
+          </button>
+        </div>
+      </div>
+
+      <!-- Mode C: PC版Anki / CSV一括取り込み -->
+      <div class="card sub-panel" id="add-panel-import">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">PC版Anki / CSV 一括取り込み</h2>
+            <p class="card-sub">列順: 表面 / 裏面 / 例文(具体例) / 日本語訳(補足) / メモ</p>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="impDeckSelect">取り込み先デッキ</label>
+          <select id="impDeckSelect" class="select"></select>
+        </div>
+
+        <div class="field">
+          <label>ファイルから読み込み（.txt / .tsv / .csv）</label>
+          <label class="btn btn-secondary btn-full btn-sm" style="cursor:pointer;">
+            ファイルを選択する
+            <input type="file" accept=".txt,.tsv,.csv,text/plain,text/csv" style="display:none;" onchange="handleImportFile(event)">
+          </label>
+        </div>
+
+        <div class="field">
+          <label for="impRawText">またはテキストを直接貼り付け（タブ区切り / カンマ区切り）</label>
+          <textarea id="impRawText" class="textarea" style="min-height:92px;" placeholder="apple	りんご	An apple a day keeps the doctor away.	1日1個のりんごは医者を遠ざける。"></textarea>
+        </div>
+
+        <div class="toggle-row" style="margin-bottom:10px;">
+          <span style="font-size:12px; font-weight:700; color:var(--text-sub);">HTMLタグ（&lt;b&gt;等）を自動で除去する</span>
+          <button type="button" class="switch on" id="swStripHtml" onclick="this.classList.toggle('on')"></button>
+        </div>
+
+        <button class="btn btn-secondary btn-full" onclick="parseImportPreview()">プレビューを確認</button>
+
+        <div id="impPreviewWrap" style="display:none; margin-top:12px;">
+          <div style="font-size:12px; font-weight:800; color:var(--accent); margin-bottom:6px;" id="impPreviewCount"></div>
+          <div class="preview-card-list" id="impPreviewList"></div>
+          <button class="btn btn-primary btn-full" style="margin-top:10px;" onclick="commitImportCards()">
+            この内容でデッキに取り込む
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: 管理 (カード検索・編集・削除) ==================== -->
+    <section class="tab-view" id="view-manage">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">カード管理・検索</h2>
+            <p class="card-sub" id="manageCountLabel">全 0 枚</p>
+          </div>
+        </div>
+        <div class="field" style="margin-bottom:8px;">
+          <input type="text" id="manageSearchInput" class="input" placeholder="表面・裏面・例文・メモを検索..." oninput="renderManageList()">
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+          <select id="manageDeckFilter" class="select" onchange="renderManageList()"></select>
+          <select id="manageStatusFilter" class="select" onchange="renderManageList()">
+            <option value="all">すべての状態</option>
+            <option value="new">新規（青）</option>
+            <option value="learning">学習中（赤）</option>
+            <option value="review">復習（緑）</option>
+          </select>
+        </div>
+        <div id="manageCardList"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: 統計・設定 ==================== -->
+    <section class="tab-view" id="view-settings">
+      <!-- 学習統計 -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">学習統計サマリー</h2>
+        </div>
+        <div class="kpi-grid-2">
+          <div class="kpi-card">
+            <div class="kpi-val accent" id="stStreak">0日</div>
+            <div class="kpi-lbl">連続学習日数</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val" id="stTodayCount">0枚</div>
+            <div class="kpi-lbl">今日の学習枚数</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val" style="color:var(--c-review);" id="stRetention">0%</div>
+            <div class="kpi-lbl">正答率（全期間）</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-val" id="stTotalCards">0枚</div>
+            <div class="kpi-lbl">総カード数</div>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <div style="font-size:12px; font-weight:800; color:var(--text-sub);">カード習得バランス</div>
+          <div class="status-bar">
+            <div class="status-seg" id="segReview" style="background:var(--c-review); width:0%;"></div>
+            <div class="status-seg" id="segLearn" style="background:var(--c-learn); width:0%;"></div>
+            <div class="status-seg" id="segNew" style="background:var(--c-new); width:0%;"></div>
+          </div>
+          <div class="status-legend">
+            <span id="legReview">習得/復習: 0</span>
+            <span id="legLearn">学習中: 0</span>
+            <span id="legNew">新規: 0</span>
+          </div>
+        </div>
+
+        <div style="margin-top:14px;">
+          <div style="font-size:12px; font-weight:800; color:var(--text-sub);">直近14日間の学習枚数</div>
+          <div class="bar-chart" id="chart14Days"></div>
+        </div>
+      </div>
+
+      <!-- Anki v3スケジューラ設定 -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Anki スケジューラ設定</h2>
+            <p class="card-sub">1日の上限と新規カードの混ぜ方を制御します</p>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px;">
+          <div class="field" style="margin:0;">
+            <label for="dailyNewLimitInput">1日の新規上限</label>
+            <input type="number" id="dailyNewLimitInput" class="input" min="1" max="500" value="20" onchange="saveStudySettings()">
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="dailyReviewLimitInput">1日の復習上限</label>
+            <input type="number" id="dailyReviewLimitInput" class="input" min="1" max="2000" value="200" onchange="saveStudySettings()">
+          </div>
+        </div>
+        <div class="field">
+          <label for="mixModeSelect">新規カードの混ぜ方</label>
+          <select id="mixModeSelect" class="select" onchange="saveStudySettings()">
+            <option value="mix">復習と均等に混ぜる（推奨）</option>
+            <option value="after">復習の後に表示</option>
+            <option value="before">復習の前に表示</option>
+          </select>
+        </div>
+        <div class="toggle-row">
+          <div>
+            <div style="font-size:13px; font-weight:800;">先読みモード（待機なし）</div>
+            <div style="font-size:11px; color:var(--text-sub);">ONにするとクールダウンを待たず学習中カードを出題</div>
+          </div>
+          <button type="button" class="switch" id="swLookahead" onclick="toggleLookahead()"></button>
+        </div>
+      </div>
+
+      <!-- 音声読み上げ設定 -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">音声読み上げ設定</h2>
+            <p class="card-sub">デッキごとの🔊自動ON/OFF設定が最優先されます</p>
+          </div>
+        </div>
+        <div class="toggle-row">
+          <div>
+            <div style="font-size:13px; font-weight:800;">新規デッキのデフォルト自動再生</div>
+            <div style="font-size:11px; color:var(--text-sub);">新しいデッキ作成時の初期ON/OFF</div>
+          </div>
+          <button type="button" class="switch" id="swAutoSpeakDefault" onclick="toggleDefaultAutoSpeak()"></button>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;">
+          <div class="field" style="margin:0;">
+            <label for="audioLangSelect">読み上げ言語</label>
+            <select id="audioLangSelect" class="select" onchange="saveStudySettings()">
+              <option value="auto">自動判定（英/日）</option>
+              <option value="en-US">英語（en-US）</option>
+              <option value="ja-JP">日本語（ja-JP）</option>
+            </select>
+          </div>
+          <div class="field" style="margin:0;">
+            <label for="audioRateSelect">読み上げ速度</label>
+            <select id="audioRateSelect" class="select" onchange="saveStudySettings()">
+              <option value="0.8">ゆっくり (0.8x)</option>
+              <option value="1.0">標準 (1.0x)</option>
+              <option value="1.2">速め (1.2x)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 着せ替え -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">🎨 着せ替えテーマ</h2>
+            <p class="card-sub">タップで配色とマスコットを即時変更します</p>
+          </div>
+        </div>
+        <div class="theme-grid" id="settingsThemeGrid"></div>
+      </div>
+
+      <!-- Gemini API 設定 -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">Gemini AI 連携設定</h2>
+            <p class="card-sub">AQ.キー / AIzaキー両対応（初期: gemini-3.5-flash-lite）</p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="apiKeyInput">APIキー</label>
+          <div style="display:flex; gap:8px;">
+            <input type="password" id="apiKeyInput" class="input" placeholder="AQ. または AIza から始まるキー" autocomplete="off" spellcheck="false">
+            <button class="btn btn-secondary btn-sm" type="button" id="btnToggleKey" onclick="toggleKeyVis()">表示</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="endpointSelect">接続エンドポイント</label>
+          <select id="endpointSelect" class="select">
+            <option value="aistudio">Google AI Studio 優先（推奨）</option>
+            <option value="auto">自動（AI Studio → Vertex AI）</option>
+            <option value="vertex">Vertex AI 優先</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="modelInput">使用モデル（手入力可）</label>
+          <input type="text" id="modelInput" class="input" placeholder="gemini-3.5-flash-lite">
+          <div class="chip-row" style="margin-top:6px; margin-bottom:0;">
+            <button type="button" class="chip-btn" onclick="setModelPreset('gemini-3.5-flash-lite')">gemini-3.5-flash-lite</button>
+            <button type="button" class="chip-btn" onclick="setModelPreset('gemini-2.5-flash')">gemini-2.5-flash</button>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px;">
+          <button class="btn btn-secondary" onclick="saveApiSettings()">保存</button>
+          <button class="btn btn-primary" id="btnTestApi" onclick="testApiConnection()">接続テスト</button>
+        </div>
+
+        <div class="diag-box" id="settingsDiag">
+          <div class="diag-head">
+            <span class="diag-title">接続テスト エラー詳細</span>
+            <button class="btn btn-secondary btn-sm" onclick="copyLastDiag()">エラー詳細をコピー</button>
+          </div>
+          <div class="diag-hint" id="settingsDiagHint"></div>
+          <pre class="diag-pre" id="settingsDiagPre"></pre>
+        </div>
+      </div>
+
+      <!-- バックアップ・書き出し -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">バックアップ・PC版Anki書き出し</h2>
+            <p class="card-sub">全データのJSON保存/復元、TSV形式での書き出し</p>
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+          <button class="btn btn-secondary btn-sm" onclick="exportJsonFile()">JSON保存</button>
+          <button class="btn btn-secondary btn-sm" onclick="exportTsvFile()">TSV書き出し</button>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+          <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+            JSONファイル復元
+            <input type="file" accept=".json,application/json" style="display:none;" onchange="importJsonFile(event)">
+          </label>
+          <button class="btn btn-secondary btn-sm" onclick="openModal('importJsonModal')">JSON貼付復元</button>
+        </div>
+        <button class="btn btn-danger btn-full btn-sm" onclick="openModal('resetModal')">全データを初期化</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- 4タブ ボトムナビゲーション -->
+  <nav class="bottom-nav" aria-label="メインナビゲーション">
+    <button class="nav-item active" data-tab="decks" onclick="switchTab('decks')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M7 20h10"/></svg>
+      <span>学習</span>
+    </button>
+    <button class="nav-item" data-tab="add" onclick="switchTab('add')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      <span>追加</span>
+    </button>
+    <button class="nav-item" data-tab="manage" onclick="switchTab('manage')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+      <span>管理</span>
+    </button>
+    <button class="nav-item" data-tab="settings" onclick="switchTab('settings')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19h16"/><path d="M7 15v-4"/><path d="M12 15V7"/><path d="M17 15v-6"/></svg>
+      <span>統計・設定</span>
+    </button>
+  </nav>
+
+  <!-- ==================== 学習オーバーレイ画面 ==================== -->
+  <div class="study-overlay" id="studyOverlay">
+    <div class="study-header">
+      <button class="study-icon-btn" onclick="closeStudy()">← 終了</button>
+      <div class="study-title" id="studyDeckTitle">デッキ名</div>
+      <div class="study-hdr-actions">
+        <button class="study-icon-btn" id="btnStudyAutoSpeak" onclick="toggleStudyDeckAutoSpeak()" title="このデッキの自動音声ON/OFF">🔊</button>
+        <button class="study-icon-btn" id="btnStudyUndo" onclick="undoLastAnswer()" disabled title="直前の回答を戻す">↩ 戻す</button>
+        <button class="study-icon-btn" id="btnStudyEdit" onclick="editCurrentStudyCard()">編集</button>
+      </div>
+    </div>
+    <div class="study-queue-bar">
+      <span style="color:var(--c-new);" id="sqNew">新規: 0</span>
+      <span style="color:var(--c-learn);" id="sqLearn">学習中: 0</span>
+      <span style="color:var(--c-review);" id="sqReview">復習: 0</span>
+    </div>
+    <div class="study-body" id="studyBody">
+      <!-- 通常カード表示 -->
+      <div class="flashcard" id="flashcardBox" onclick="onCardSurfaceTap()">
+        <span class="fc-type-badge" id="fcTypeBadge">通常</span>
+        <button class="fc-audio-btn" type="button" onclick="event.stopPropagation(); speakCurrentCard();">🔊 発音</button>
+        <div class="fc-front" id="fcFront"></div>
+        <div id="fcAnswerArea" style="display:none;">
+          <div class="fc-divider"></div>
+          <div class="fc-back" id="fcBack"></div>
+          <div class="fc-example-box" id="fcExampleBox" style="display:none;">
+            <div class="fc-example-head">
+              <span class="fc-example-lbl">例文 / 具体例</span>
+              <button type="button" class="fc-example-audio" id="btnSpeakExample" onclick="event.stopPropagation(); speakCurrentExample();">🔊 例文を発音</button>
+            </div>
+            <div class="fc-example-en" id="fcExampleEn"></div>
+            <div class="fc-example-ja" id="fcExampleJa" style="display:none;"></div>
+          </div>
+          <div class="fc-note" id="fcNote" style="display:none;"></div>
+        </div>
+      </div>
+
+      <!-- 待機クールダウン画面 -->
+      <div class="study-state-box" id="studyCooldownBox" style="display:none;">
+        <div style="font-size:13px; font-weight:800; color:var(--text-sub);">記憶定着クールダウン中</div>
+        <div class="countdown-num" id="cooldownTimerText">00:00</div>
+        <p style="font-size:12px; color:var(--text-sub); line-height:1.6; margin:0 0 16px;">
+          他のカードはすべて完了しました。<br>忘れた頃に再出題するため、0秒になると自動で切り替わります。
+        </p>
+        <button class="btn btn-primary btn-full" onclick="forceStudyWaitingCard()">待たずに今すぐ再挑戦</button>
+      </div>
+
+      <!-- 今日の完了画面 -->
+      <div class="study-state-box" id="studyDoneBox" style="display:none;">
+        <div style="font-size:34px; margin-bottom:6px;">🎉</div>
+        <h3 style="margin:0 0 6px; font-size:18px; font-weight:900;">今日の学習を完了しました！</h3>
+        <p id="studyDoneSub" style="font-size:12px; color:var(--text-sub); line-height:1.6; margin:0 0 16px;"></p>
+        <button class="btn btn-primary btn-full" id="btnExtendStudy" style="display:none; margin-bottom:8px;" onclick="extendTodayLimits()">
+          今日はさらに追加学習する（新規+10 / 復習+20）
+        </button>
+        <button class="btn btn-secondary btn-full" onclick="closeStudy()">デッキ一覧へ戻る</button>
+      </div>
+    </div>
+
+    <div class="study-footer" id="studyFooter">
+      <button class="btn btn-primary btn-full" id="btnShowAnswer" style="min-height:54px; font-size:15px;" onclick="revealStudyAnswer()">
+        答えを見る
+      </button>
+      <div class="rate-grid" id="rateBtnGrid" style="display:none;">
+        <button class="rate-btn rate-again" onclick="rateCurrentCard(1)">
+          <span>もう一度</span><small id="intAgain">1分</small>
+        </button>
+        <button class="rate-btn rate-hard" onclick="rateCurrentCard(2)">
+          <span>難しい</span><small id="intHard">6分</small>
+        </button>
+        <button class="rate-btn rate-good" onclick="rateCurrentCard(3)">
+          <span>正解</span><small id="intGood">10分</small>
+        </button>
+        <button class="rate-btn rate-easy" onclick="rateCurrentCard(4)">
+          <span>簡単</span><small id="intEasy">4日</small>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== モーダル群 ==================== -->
+  <!-- デッキ作成 / 編集 -->
+  <div class="modal-bg" id="deckModal">
+    <div class="modal-sheet">
+      <div class="card-head">
+        <h2 class="card-title" id="deckModalTitle">デッキを作成</h2>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('deckModal')">閉じる</button>
+      </div>
+      <input type="hidden" id="editDeckId">
+      <div class="field">
+        <label for="deckNameInput">デッキ名</label>
+        <input type="text" id="deckNameInput" class="input" placeholder="例: TOEIC頻出単語 / 簿記2級 / IT用語">
+      </div>
+      <div class="toggle-row" style="margin-bottom:14px;">
+        <div>
+          <div style="font-size:13px; font-weight:800;">音声の自動読み上げ（ON/OFF）</div>
+          <div style="font-size:11px; color:var(--text-sub);">英語デッキはON、資格・暗記デッキはOFFがおすすめ</div>
+        </div>
+        <button type="button" class="switch on" id="swDeckAutoSpeak" onclick="this.classList.toggle('on')"></button>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="saveDeck()">保存する</button>
+    </div>
+  </div>
+
+  <!-- デッキ削除確認 -->
+  <div class="modal-bg" id="deleteDeckModal">
+    <div class="modal-sheet">
+      <div class="card-head">
+        <h2 class="card-title" style="color:var(--c-again);">デッキを削除しますか？</h2>
+      </div>
+      <p id="deleteDeckText" style="font-size:13px; color:var(--text-sub); margin:0 0 14px;"></p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button class="btn btn-secondary" onclick="closeModal('deleteDeckModal')">キャンセル</button>
+        <button class="btn btn-danger" onclick="confirmDeleteDeck()">削除する</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- カード編集 -->
+  <div class="modal-bg" id="editCardModal">
+    <div class="modal-sheet">
+      <div class="card-head">
+        <h2 class="card-title">カードを編集</h2>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('editCardModal')">閉じる</button>
+      </div>
+      <input type="hidden" id="ecId">
+      <div class="field">
+        <label for="ecDeck">デッキ</label>
+        <select id="ecDeck" class="select"></select>
+      </div>
+      <div class="field">
+        <div class="field-row">
+          <label for="ecFront">表面（単語・問題・用語）</label>
+          <button type="button" class="chip-btn" onclick="insertClozeTag('ecFront')">穴埋め ({{c1::}})</button>
+        </div>
+        <textarea id="ecFront" class="textarea" style="min-height:64px;"></textarea>
+      </div>
+      <div class="ai-assist-row">
+        <select id="ecAiGenre" class="ai-genre-select" aria-label="AI補完ジャンル">
+          <option value="auto">自動判定</option>
+          <option value="lang">英単語・語学</option>
+          <option value="exam">資格・暗記</option>
+          <option value="it">IT・コード</option>
+        </select>
+        <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" id="btnAiAssistEdit" onclick="aiFillSingleCard('edit')">
+          ✨ AIで裏面・例文を自動作成
+        </button>
+      </div>
+      <div class="field">
+        <label for="ecBack">裏面（意味・定義・答え）</label>
+        <textarea id="ecBack" class="textarea" style="min-height:60px;"></textarea>
+      </div>
+      <div class="field">
+        <label for="ecExample">例文 / 具体例・コード例</label>
+        <textarea id="ecExample" class="textarea" style="min-height:54px;"></textarea>
+      </div>
+      <div class="field">
+        <label for="ecExampleJa">日本語訳 / 具体例の補足</label>
+        <textarea id="ecExampleJa" class="textarea" style="min-height:54px;"></textarea>
+      </div>
+      <div class="field">
+        <label for="ecNote">メモ・覚え方</label>
+        <textarea id="ecNote" class="textarea" style="min-height:52px;"></textarea>
+      </div>
+      <div class="diag-box" id="editCardDiag">
+        <div class="diag-head">
+          <span class="diag-title">AI補完エラー詳細</span>
+          <button class="btn btn-secondary btn-sm" onclick="copyLastDiag()">コピー</button>
+        </div>
+        <div class="diag-hint" id="editCardDiagHint"></div>
+        <pre class="diag-pre" id="editCardDiagPre"></pre>
+      </div>
+      <div style="display:flex; gap:8px; margin-top:10px;">
+        <button class="btn btn-secondary btn-sm" onclick="resetSingleCardProgress()">進捗リセット</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteSingleCardFromEdit()">削除</button>
+        <button class="btn btn-primary" style="flex:1;" onclick="saveEditedCard()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- クイック着せ替え -->
+  <div class="modal-bg" id="themeModal">
+    <div class="modal-sheet">
+      <div class="card-head">
+        <h2 class="card-title">🎨 着せ替えを選択</h2>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('themeModal')">閉じる</button>
+      </div>
+      <div class="theme-grid" id="modalThemeGrid"></div>
+    </div>
+  </div>
+
+  <!-- JSON貼付復元 -->
+  <div class="modal-bg" id="importJsonModal">
+    <div class="modal-sheet">
+      <div class="card-head">
+        <h2 class="card-title">JSON貼付で復元</h2>
+        <button class="btn btn-secondary btn-sm" onclick="closeModal('importJsonModal')">閉じる</button>
+      </div>
+      <textarea class="textarea" id="importJsonArea" placeholder="バックアップしたJSONを貼り付けてください"></textarea>
+      <button class="btn btn-primary btn-full" style="margin-top:10px;" onclick="importJsonText()">復元を実行</button>
+    </div>
+  </div>
+
+  <!-- 初期化確認 -->
+  <div class="modal-bg" id="resetModal">
+    <div class="modal-sheet">
+      <div class="card-head">
+        <h2 class="card-title" style="color:var(--c-again);">全データを初期化しますか？</h2>
+      </div>
+      <p style="font-size:13px; color:var(--text-sub); margin:0 0 14px; line-height:1.6;">
+        すべてのデッキ・カード・学習履歴・API設定がリセットされます。
+      </p>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <button class="btn btn-secondary" onclick="closeModal('resetModal')">キャンセル</button>
+        <button class="btn btn-danger" onclick="confirmReset()">初期化する</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================
+       1. 着せ替えテーマ定義 & オリジナルSVGマスコット (5種類)
+       ========================================================= */
+    const THEMES = {
+      dark: {
+        id: 'dark', name: 'ダーク（標準）', desc: 'シアン＆インディゴ',
+        bg: '#05070c', previewBg: '#0f172a', tagline: '忘却曲線で確実に覚える',
+        svg: `<svg viewBox="0 0 48 48" width="32" height="32">
+          <defs><linearGradient id="gADark" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="100%" stop-color="#6366f1"/></linearGradient></defs>
+          <rect x="8" y="10" width="26" height="30" rx="5" fill="none" stroke="url(#gADark)" stroke-width="3.5"/>
+          <path d="M16 6 H36 A4 4 0 0 1 40 10 V32" fill="none" stroke="url(#gADark)" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M21 19 L25 26 L17 26 Z" fill="url(#gADark)"/>
+        </svg>`
+      },
+      chiikawa: {
+        id: 'chiikawa', name: 'ちいかわ', desc: 'パステルピンク',
+        bg: '#FFF5F8', previewBg: '#FFE3EE', tagline: 'なんとかなれーッ！ ✨',
+        svg: `<svg viewBox="0 0 48 48" width="34" height="34">
+          <circle cx="15" cy="14" r="5.5" fill="#FFFFFF" stroke="#5A4049" stroke-width="2.2"/>
+          <circle cx="33" cy="14" r="5.5" fill="#FFFFFF" stroke="#5A4049" stroke-width="2.2"/>
+          <ellipse cx="24" cy="27" rx="15" ry="13.5" fill="#FFFFFF" stroke="#5A4049" stroke-width="2.2"/>
+          <circle cx="19" cy="24.5" r="2" fill="#4A333B"/><circle cx="29" cy="24.5" r="2" fill="#4A333B"/>
+          <circle cx="19.6" cy="23.9" r="0.6" fill="#FFFFFF"/><circle cx="29.6" cy="23.9" r="0.6" fill="#FFFFFF"/>
+          <ellipse cx="14.5" cy="28" rx="2.8" ry="1.8" fill="#FF9EC0" opacity="0.85"/>
+          <ellipse cx="33.5" cy="28" rx="2.8" ry="1.8" fill="#FF9EC0" opacity="0.85"/>
+          <path d="M21.5 28.5 Q24 30.8 26.5 28.5" fill="none" stroke="#4A333B" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>`
+      },
+      usagi: {
+        id: 'usagi', name: 'ちいかわ（うさぎ）', desc: 'クリームイエロー',
+        bg: '#FFFBE6', previewBg: '#FFF1B8', tagline: 'ヤハ！ ウラ！ プルャ！ ⭐',
+        svg: `<svg viewBox="0 0 48 48" width="34" height="34">
+          <ellipse cx="18" cy="12" rx="3.8" ry="9.5" transform="rotate(-8 18 12)" fill="#FFEFA8" stroke="#5C442B" stroke-width="2.1"/>
+          <ellipse cx="30" cy="12" rx="3.8" ry="9.5" transform="rotate(8 30 12)" fill="#FFEFA8" stroke="#5C442B" stroke-width="2.1"/>
+          <ellipse cx="18" cy="12.5" rx="1.7" ry="5.5" transform="rotate(-8 18 12.5)" fill="#FFB3C6"/>
+          <ellipse cx="30" cy="12.5" rx="1.7" ry="5.5" transform="rotate(8 30 12.5)" fill="#FFB3C6"/>
+          <ellipse cx="24" cy="30" rx="14" ry="12" fill="#FFEFA8" stroke="#5C442B" stroke-width="2.2"/>
+          <circle cx="19" cy="28" r="2" fill="#473524"/><circle cx="29" cy="28" r="2" fill="#473524"/>
+          <ellipse cx="14.5" cy="31" rx="2.7" ry="1.7" fill="#FF8C8C" opacity="0.8"/>
+          <ellipse cx="33.5" cy="31" rx="2.7" ry="1.7" fill="#FF8C8C" opacity="0.8"/>
+          <path d="M21 31.2 Q22.5 33 24 31.2 Q25.5 33 27 31.2" fill="none" stroke="#473524" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>`
+      },
+      purin: {
+        id: 'purin', name: 'ポムポムプリン', desc: 'カスタード＆キャラメル',
+        bg: '#FFF6CC', previewBg: '#FFE899', tagline: 'のんびり暗記していこう♪ 🍮',
+        svg: `<svg viewBox="0 0 48 48" width="34" height="34">
+          <ellipse cx="10.5" cy="27" rx="5" ry="9" transform="rotate(18 10.5 27)" fill="#FFE07D" stroke="#5A3316" stroke-width="2.1"/>
+          <ellipse cx="37.5" cy="27" rx="5" ry="9" transform="rotate(-18 37.5 27)" fill="#FFE07D" stroke="#5A3316" stroke-width="2.1"/>
+          <ellipse cx="24" cy="28.5" rx="14.5" ry="12" fill="#FFE07D" stroke="#5A3316" stroke-width="2.2"/>
+          <ellipse cx="24" cy="15.5" rx="10.5" ry="4.5" fill="#6B3E1E" stroke="#4A2810" stroke-width="1.8"/>
+          <line x1="24" y1="9.5" x2="24" y2="12" stroke="#4A2810" stroke-width="2.4" stroke-linecap="round"/>
+          <circle cx="18.8" cy="27.5" r="1.9" fill="#4A2E19"/><circle cx="29.2" cy="27.5" r="1.9" fill="#4A2E19"/>
+          <path d="M21.5 30.2 Q22.8 31.8 24 30.2 Q25.2 31.8 26.5 30.2" fill="none" stroke="#4A2E19" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>`
+      },
+      midnight: {
+        id: 'midnight', name: 'ディープ・バイオレット', desc: 'ネオンパープル',
+        bg: '#090614', previewBg: '#1a1536', tagline: '静かに集中して記憶を定着',
+        svg: `<svg viewBox="0 0 48 48" width="32" height="32">
+          <defs><linearGradient id="gAMid" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#a855f7"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs>
+          <circle cx="24" cy="24" r="17" fill="none" stroke="url(#gAMid)" stroke-width="4"/>
+          <path d="M27 13 A11 11 0 1 0 35 28 A8.5 8.5 0 1 1 27 13 Z" fill="url(#gAMid)"/>
+        </svg>`
+      }
+    };
+
+    /* =========================================================
+       2. 状態管理 & 初期サンプル8枚（例文・日本語訳付き）
+       ========================================================= */
+    const STORAGE_KEY = 'anki_pro_v2_state';
+    const NOW = Date.now();
+
+    function createCardObj({ deckId, type = 'basic', front, back = '', example = '', exampleJa = '', note = '' }) {
+      return {
+        id: 'c_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+        deckId,
+        type,
+        front: String(front || '').trim(),
+        back: String(back || '').trim(),
+        example: String(example || '').trim(),
+        exampleJa: String(exampleJa || '').trim(),
+        note: String(note || '').trim(),
+        state: 'new', // 'new' | 'learning' | 'review'
+        easeFactor: 2.5,
+        interval: 0,
+        reps: 0,
+        lapses: 0,
+        dueDate: Date.now(),
+        createdAt: Date.now()
+      };
+    }
+
+    const DEFAULT_STATE = {
+      theme: 'dark',
+      settings: {
+        autoSpeak: true, // 新規デッキ作成時のデフォルト自動再生
+        audioLang: 'auto',
+        audioRate: 1.0,
+        dailyNewLimit: 20,
+        dailyReviewLimit: 200,
+        mixMode: 'mix', // 'mix' | 'after' | 'before'
+        lookahead: false
+      },
+      api: {
+        key: '',
+        endpoint: 'aistudio',
+        model: 'gemini-3.5-flash-lite',
+        connected: false
+      },
+      decks: [
+        { id: 'd_sample', name: 'サンプル英単語', autoSpeak: true, createdAt: NOW }
+      ],
+      cards: [
+        {
+          id: 'c_s1', deckId: 'd_sample', type: 'basic',
+          front: 'resilient', back: '回復力のある、しなやかな（形容詞）',
+          example: 'Children are often surprisingly resilient in tough times.',
+          exampleJa: '子どもは困難な時期でも驚くほど回復力があることが多い。',
+          note: '語源: re(再び) + sil(跳ねる) → 跳ね返る力',
+          state: 'new', easeFactor: 2.5, interval: 0, reps: 0, lapses: 0, dueDate: NOW, createdAt: NOW
+        },
+        {
+          id: 'c_s2', deckId: 'd_sample', type: 'basic',
+          front: 'ubiquitous', back: '至る所にある、遍在する（形容詞）',
+          example: 'Smartphones have become ubiquitous in modern daily life.',
+          exampleJa: 'スマートフォンは現代の日常生活の至る所に存在するようになった。',
+          note: 'IT用語「ユビキタス」の語源',
+          state: 'new', easeFactor: 2.5, interval: 0, reps: 0, lapses: 0, dueDate: NOW, createdAt: NOW
+        },
+        {
+          id: 'c_s3', deckId: 'd_sample', type: 'basic',
+          front: 'ephemeral', back: 'はかない、短命の（形容詞）',
+          example: 'Cherry blossoms are loved for their ephemeral beauty.',
+          exampleJa: '桜はそのはかない美しさで愛されている。',
+          note: '類義語: fleeting, short-lived',
+          state: 'new', easeFactor: 2.5, interval: 0, reps: 0, lapses: 0, dueDate: NOW, createdAt: NOW
+        },
+        {
+          id: 'c_s4', deckId: 'd_sample', type: 'basic',
+          front: 'pragmatic', back: '実用的な、現実主義的な（形容詞）',
+          example: 'We need a pragmatic approach to solve this budget issue.',
+          exampleJa: 'この予算問題を解決するには現実的なアプローチが必要だ。',
+          note: '対義語: idealistic（理想主義的な）',
+          state: 'new', easeFactor: 2.5, interval: 0, reps: 0, lapses: 0, dueDate: NOW, createdAt: NOW
+        },
+        {
+          id: 'c_s5', deckId: 'd_sample', type: 'basic',
+          front: 'mitigate', back: '軽減する、和らげる（動詞）',
+          example: 'Planting trees helps mitigate the effects of climate change.',
+          exampleJa: '植樹は気候変動の影響を和らげるのに役立つ。',
+          note: 'ビジネスで「リスクを軽減する (mitigate risks)」と頻出',
+          state: 'new', easeFactor: 2.5, interval: 0, reps: 0, lapses: 0, dueDate: NOW, createdAt: NOW
+        },
+        {
+          id: 'c_s6', deckId: 'd_sample', type: 'basic',
+          front: 'scrutinize', back: '綿密に調べる、精査する（動詞）',
+          example: 'The auditors will scrutinize every single financial report.',
+          exampleJa: '監査人はすべての財務報告書を綿密に精査するだろう。',
+          note: '名詞形: scrutiny（精査・厳しい目）',
+          state: 'new', easeFactor: 2.5, interval: 0, reps: 0, lapses: 0, dueDate: NOW, createdAt: NOW
+        },
+        {
+          id: 'c_s7', deckId: 'd_sample', type: 'basic',
+          front: 'inevitable', back: '避けられない、必然的な（形容詞）',
+          example: 'Some mistakes are inevitable when learning a new skill.',
+          exampleJa: '新しいスキルを学ぶとき、いくつかの失敗は避けられない。',
+          note: 'in(否定) + evitable(避けられる)',
+          state: 'new', easeFactor: 2.5, interval: 0, reps: 0, lapses: 0, dueDate: NOW, createdAt: NOW
+        },
+        {
+          id: 'c_s8', deckId: 'd_sample', type: 'cloze',
+          front: 'Consistency is the {{c1::key::鍵}} to mastering any skill.',
+          back: '継続はあらゆるスキルを習得する鍵である。',
+          example: 'Daily practice builds consistency over time.',
+          exampleJa: '毎日の練習が時間とともに一貫性を築く。',
+          note: '穴埋め（Cloze）カードのサンプルです。',
+          state: 'new', easeFactor: 2.5, interval: 0, reps: 0, lapses: 0, dueDate: NOW, createdAt: NOW
+        }
+      ],
+      reviewLogs: {}, // { 'YYYY-MM-DD': { reviewed: 0, correct: 0, newStudied: 0, reviewStudied: 0 } }
+      dailyExtra: {}  // { 'YYYY-MM-DD': { [deckId]: { extraNew: 0, extraReview: 0 } } }
+    };
+
+    let state = loadState();
+    let manualCardType = 'basic';
+    let aiPhotoBase64 = null;
+    let aiPhotoMime = 'image/jpeg';
+    let aiPreviewCandidates = [];
+    let importPreviewCandidates = [];
+    let pendingDeleteDeckId = null;
+    let lastDiagText = '';
+    let cooldownInterval = null;
+
+    let studySession = {
+      active: false,
+      deckId: null,
+      currentCard: null,
+      revealed: false,
+      lastCardId: null,
+      mixCounter: 0,
+      undoStack: []
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('anki_pro_v1_state');
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
+        const parsed = JSON.parse(raw);
+        const mergedSettings = {
+          ...DEFAULT_STATE.settings,
+          ...(parsed.settings || {})
+        };
+        if (typeof parsed.settings?.autoSpeak === 'undefined' && typeof parsed.settings?.autoAudio === 'boolean') {
+          mergedSettings.autoSpeak = parsed.settings.autoAudio;
+        }
+        // 既存デッキに autoSpeak が未定義なら全体設定を引き継ぐマイグレーション
+        const decks = (parsed.decks || DEFAULT_STATE.decks).map(d => ({
+          ...d,
+          autoSpeak: typeof d.autoSpeak === 'boolean' ? d.autoSpeak : mergedSettings.autoSpeak
+        }));
+        const cards = (parsed.cards || []).map(c => ({
+          example: '',
+          exampleJa: '',
+          ...c
+        }));
+        return {
+          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+          ...parsed,
+          settings: mergedSettings,
+          api: { ...DEFAULT_STATE.api, ...(parsed.api || {}) },
+          decks,
+          cards
+        };
+      } catch (e) {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        showToast('保存容量の上限に達しました');
+      }
+    }
+
+    /* =========================================================
+       3. ユーティリティ
+       ========================================================= */
+    function getDateStr(offsetDays = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offsetDays);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+    }
+
+    function copyTextSafe(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    /* =========================================================
+       4. Anki v3スケジューラ & SM-2 アルゴリズム
+       ========================================================= */
+    function getTodayLog() {
+      const ds = getDateStr(0);
+      if (!state.reviewLogs[ds]) {
+        state.reviewLogs[ds] = { reviewed: 0, correct: 0, newStudied: 0, reviewStudied: 0 };
+      }
+      return state.reviewLogs[ds];
+    }
+
+    function getDeckLimitsToday(deckId) {
+      const ds = getDateStr(0);
+      const extra = (state.dailyExtra[ds] && state.dailyExtra[ds][deckId]) || { extraNew: 0, extraReview: 0 };
+      const log = state.reviewLogs[ds] || { newStudied: 0, reviewStudied: 0 };
+      const remNew = Math.max(0, (state.settings.dailyNewLimit || 20) + (extra.extraNew || 0) - (log.newStudied || 0));
+      const remRev = Math.max(0, (state.settings.dailyReviewLimit || 200) + (extra.extraReview || 0) - (log.reviewStudied || 0));
+      return { remNew, remRev };
+    }
+
+    function getDeckCounts(deckId) {
+      const now = Date.now();
+      const { remNew, remRev } = getDeckLimitsToday(deckId);
+      let rawNew = 0, rawRev = 0, learnDue = 0, learnWaiting = 0, total = 0;
+
+      state.cards.forEach(c => {
+        if (c.deckId !== deckId) return;
+        total++;
+        if (c.state === 'new') rawNew++;
+        else if (c.state === 'learning') {
+          if (c.dueDate <= now) learnDue++;
+          else learnWaiting++;
+        } else if (c.state === 'review' && c.dueDate <= now) {
+          rawRev++;
+        }
+      });
+
+      const newCnt = Math.min(rawNew, remNew);
+      const revCnt = Math.min(rawRev, remRev);
+      const learnCnt = learnDue + learnWaiting;
+      return {
+        newCnt, learnCnt, learnDue, learnWaiting, revCnt,
+        rawNew, rawRev, total,
+        dueTotal: newCnt + learnCnt + revCnt,
+        hasHiddenRemaining: (rawNew > newCnt) || (rawRev > revCnt)
+      };
+    }
+
+    function computeSm2Next(card, rating) {
+      const now = Date.now();
+      const MIN = 60 * 1000;
+      const DAY = 24 * 60 * 60 * 1000;
+      let ease = card.easeFactor || 2.5;
+      let interval = card.interval || 0;
+      let reps = card.reps || 0;
+      let lapses = card.lapses || 0;
+      let nextState = card.state;
+      let nextDue = now;
+      let label = '';
+
+      if (card.state === 'new' || card.state === 'learning') {
+        if (rating === 1) {
+          nextState = 'learning'; interval = 0; reps = 0; nextDue = now + 1 * MIN; label = '1分';
+        } else if (rating === 2) {
+          nextState = 'learning'; interval = 0; nextDue = now + 6 * MIN; label = '6分';
+        } else if (rating === 3) {
+          if (card.state === 'new') {
+            nextState = 'learning'; interval = 0; reps = 1; nextDue = now + 10 * MIN; label = '10分';
+          } else {
+            nextState = 'review'; interval = 1; reps = 1; nextDue = now + 1 * DAY; label = '1日';
+          }
+        } else {
+          nextState = 'review'; interval = 4; reps = 1; ease = Math.min(3.0, ease + 0.15); nextDue = now + 4 * DAY; label = '4日';
+        }
+      } else {
+        if (rating === 1) {
+          nextState = 'learning'; lapses += 1; reps = 0; interval = 0; ease = Math.max(1.3, ease - 0.2); nextDue = now + 1 * MIN; label = '1分';
+        } else if (rating === 2) {
+          nextState = 'review'; interval = Math.max(1, Math.round(interval * 1.2)); ease = Math.max(1.3, ease - 0.15); reps += 1; nextDue = now + interval * DAY; label = formatIntervalDays(interval);
+        } else if (rating === 3) {
+          nextState = 'review'; interval = reps === 1 ? 6 : Math.max(1, Math.round(interval * ease)); reps += 1; nextDue = now + interval * DAY; label = formatIntervalDays(interval);
+        } else {
+          nextState = 'review'; ease = Math.min(3.2, ease + 0.15); interval = Math.max(4, Math.round((reps === 1 ? 6 : interval * ease) * 1.3)); reps += 1; nextDue = now + interval * DAY; label = formatIntervalDays(interval);
+        }
+      }
+      return { state: nextState, easeFactor: ease, interval, reps, lapses, dueDate: nextDue, label };
+    }
+
+    function formatIntervalDays(days) {
+      if (days < 30) return `${days}日`;
+      if (days < 365) return `${(days / 30).toFixed(1).replace(/\.0$/, '')}ヶ月`;
+      return `${(days / 365).toFixed(1).replace(/\.0$/, '')}年`;
+    }
+
+    function pickNextStudyCandidate(deckId, forceWaiting = false) {
+      const now = Date.now();
+      const { remNew, remRev } = getDeckLimitsToday(deckId);
+      const learnDue = [];
+      const learnWaiting = [];
+      const reviewDue = [];
+      const newCards = [];
+
+      state.cards.forEach(c => {
+        if (c.deckId !== deckId) return;
+        if (c.state === 'learning') {
+          if (c.dueDate <= now) learnDue.push(c);
+          else learnWaiting.push(c);
+        } else if (c.state === 'review' && c.dueDate <= now) {
+          reviewDue.push(c);
+        } else if (c.state === 'new') {
+          newCards.push(c);
+        }
+      });
+
+      learnDue.sort((a, b) => a.dueDate - b.dueDate);
+      learnWaiting.sort((a, b) => a.dueDate - b.dueDate);
+      reviewDue.sort((a, b) => a.dueDate - b.dueDate);
+
+      const availRev = reviewDue.slice(0, remRev);
+      const availNew = newCards.slice(0, remNew);
+      const lastId = studySession.lastCardId;
+
+      // 1. 期限到来の学習中カード（他にカードがあれば直前カード連続を避ける）
+      if (learnDue.length > 0) {
+        const nonRepeat = learnDue.find(c => c.id !== lastId);
+        if (nonRepeat) return { type: 'card', card: nonRepeat };
+        if (availRev.length === 0 && availNew.length === 0) return { type: 'card', card: learnDue[0] };
+      }
+
+      // 2. 復習と新規の混ぜ方制御（v3スケジューラ）
+      const mixMode = state.settings.mixMode || 'mix';
+      if (availRev.length > 0 && availNew.length > 0) {
+        if (mixMode === 'before') return { type: 'card', card: availNew[0] };
+        if (mixMode === 'after') return { type: 'card', card: availRev[0] };
+        // 'mix': 残りの復習と新規の比率から均等に配分
+        const ratio = Math.max(1, Math.round(availRev.length / availNew.length));
+        if (studySession.mixCounter >= ratio) {
+          return { type: 'card', card: availNew[0], pickedNewInMix: true };
+        }
+        return { type: 'card', card: availRev[0], pickedRevInMix: true };
+      }
+      if (availRev.length > 0) return { type: 'card', card: availRev[0] };
+      if (availNew.length > 0) return { type: 'card', card: availNew[0] };
+
+      // 3. 期限到来の学習中カードが直前カードのみ残っている場合
+      if (learnDue.length > 0) return { type: 'card', card: learnDue[0] };
+
+      // 4. 待機中の学習中カードのみ残っている場合
+      if (learnWaiting.length > 0) {
+        if (forceWaiting || state.settings.lookahead) {
+          return { type: 'card', card: learnWaiting[0] };
+        }
+        return { type: 'cooldown', nextCard: learnWaiting[0] };
+      }
+
+      return { type: 'done' };
+    }
+
+    /* =========================================================
+       5. 音声読み上げ（英語/日本語 自動判定）
+       ========================================================= */
+    function stripClozeForSpeech(text) {
+      return String(text || '').replace(/\{\{c\d+::(.*?)(?:::(.*?))?\}\}/g, '$1');
+    }
+
+    function detectSpeechLang(text) {
+      const pref = state.settings.audioLang || 'auto';
+      if (pref !== 'auto') return pref;
+      const hasJa = /[\u3040-\u30ff\u4e00-\u9faf]/.test(text);
+      const hasLatin = /[A-Za-z]{3,}/.test(text);
+      if (hasJa && !hasLatin) return 'ja-JP';
+      if (hasLatin && !hasJa) return 'en-US';
+      return hasJa ? 'ja-JP' : 'en-US';
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('このブラウザは音声読み上げ非対応です');
+        return;
+      }
+      const clean = stripClozeForSpeech(text).trim();
+      if (!clean) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utt = new SpeechSynthesisUtterance(clean);
+        utt.lang = detectSpeechLang(clean);
+        utt.rate = Number(state.settings.audioRate) || 1.0;
+        window.speechSynthesis.speak(utt);
+      } catch (e) {}
+    }
+
+    function speakCurrentCard() {
+      if (studySession.currentCard) speakText(studySession.currentCard.front);
+    }
+
+    function speakCurrentExample() {
+      if (studySession.currentCard && studySession.currentCard.example) {
+        speakText(studySession.currentCard.example);
+      }
+    }
+
+    /* =========================================================
+       6. 着せ替え適用
+       ========================================================= */
+    function applyTheme(themeId, notify = false) {
+      const t = THEMES[themeId] || THEMES.dark;
+      state.theme = t.id;
+      document.documentElement.dataset.theme = t.id;
+      document.documentElement.style.backgroundColor = t.bg;
+      document.body.style.backgroundColor = t.bg;
+      const meta = document.getElementById('metaThemeColor');
+      if (meta) meta.setAttribute('content', t.bg);
+      document.getElementById('headerMascot').innerHTML = t.svg;
+      document.getElementById('headerTagline').textContent = t.tagline;
+      saveState();
+      renderThemePickers();
+      if (notify) showToast(`着せ替えを「${t.name}」に変更しました`);
+    }
+
+    function renderThemePickers() {
+      const html = Object.values(THEMES).map(t => `
+        <button class="theme-card ${state.theme === t.id ? 'active' : ''}" onclick="selectTheme('${t.id}')">
+          <div class="theme-preview-icon" style="background:${t.previewBg};">${t.svg}</div>
+          <div class="theme-name">${t.name}</div>
+          <div class="theme-desc">${t.desc}</div>
+        </button>
+      `).join('');
+      document.getElementById('settingsThemeGrid').innerHTML = html;
+      document.getElementById('modalThemeGrid').innerHTML = html;
+    }
+
+    function selectTheme(id) {
+      applyTheme(id, true);
+      closeModal('themeModal');
+    }
+
+    /* =========================================================
+       7. 画面描画 (Decks / Manage / Stats & Settings)
+       ========================================================= */
+    function renderAll() {
+      renderDecks();
+      renderDeckSelects();
+      renderManageList();
+      renderStats();
+      renderSettings();
+    }
+
+    function getStreakDays() {
+      let streak = 0;
+      let offset = (state.reviewLogs[getDateStr(0)]?.reviewed || 0) > 0 ? 0 : 1;
+      while (offset < 365 && (state.reviewLogs[getDateStr(-offset)]?.reviewed || 0) > 0) {
+        streak++;
+        offset++;
+      }
+      return streak;
+    }
+
+    function toggleDeckAutoSpeak(deckId, event) {
+      if (event) event.stopPropagation();
+      const d = state.decks.find(x => x.id === deckId);
+      if (!d) return;
+      d.autoSpeak = !d.autoSpeak;
+      saveState();
+      renderDecks();
+      showToast(`「${d.name}」の自動音声を${d.autoSpeak ? 'ON' : 'OFF'}にしました`);
+    }
+
+    function renderDecks() {
+      let totalDue = 0;
+      state.decks.forEach(d => { totalDue += getDeckCounts(d.id).dueTotal; });
+      const todayReviewed = state.reviewLogs[getDateStr(0)]?.reviewed || 0;
+
+      document.getElementById('sumDueTotal').textContent = totalDue;
+      document.getElementById('sumReviewedToday').textContent = todayReviewed;
+      document.getElementById('sumStreak').textContent = `${getStreakDays()}日`;
+
+      const listEl = document.getElementById('deckList');
+      if (!state.decks.length) {
+        listEl.innerHTML = `<div style="text-align:center; padding:20px; font-size:13px; color:var(--text-sub);">デッキがありません。「＋ デッキ作成」から追加してください。</div>`;
+        return;
+      }
+
+      listEl.innerHTML = state.decks.map(d => {
+        const c = getDeckCounts(d.id);
+        const audioOn = Boolean(d.autoSpeak);
+        return `
+          <div class="deck-item">
+            <div class="deck-item-top" onclick="startStudy('${d.id}')">
+              <div style="min-width:0;">
+                <div class="deck-name-row">
+                  <h3 class="deck-name">${escapeHtml(d.name)}</h3>
+                  <button type="button" class="deck-audio-pill ${audioOn ? 'on' : ''}" onclick="toggleDeckAutoSpeak('${d.id}', event)" aria-label="音声自動再生切替">
+                    ${audioOn ? '🔊 自動ON' : '🔇 自動OFF'}
+                  </button>
+                </div>
+                <div class="deck-meta">全 ${c.total} 枚</div>
+              </div>
+              <div class="deck-counts">
+                <span class="cnt-pill cnt-new" title="新規">${c.newCnt}</span>
+                <span class="cnt-pill cnt-learn" title="学習中">${c.learnCnt}</span>
+                <span class="cnt-pill cnt-rev" title="復習">${c.revCnt}</span>
+              </div>
+            </div>
+            <div class="deck-actions">
+              <button class="btn btn-primary" onclick="startStudy('${d.id}')">${c.dueTotal > 0 ? `学習する (${c.dueTotal})` : '完了済み'}</button>
+              <button class="btn btn-secondary" onclick="jumpToManageDeck('${d.id}')">カード (${c.total})</button>
+              <button class="deck-icon-btn" onclick="openDeckModal('${d.id}')" aria-label="編集">✎</button>
+              <button class="deck-icon-btn del" onclick="openDeleteDeckModal('${d.id}')" aria-label="削除">✕</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderDeckSelects() {
+      const opts = state.decks.map(d => `<option value="${d.id}">${escapeHtml(d.name)}</option>`).join('');
+      ['mDeckSelect', 'aiDeckSelect', 'impDeckSelect', 'ecDeck'].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = opts || `<option value="">デッキを作成してください</option>`;
+        if (prev && state.decks.some(d => d.id === prev)) el.value = prev;
+      });
+      const mf = document.getElementById('manageDeckFilter');
+      if (mf) {
+        const prev = mf.value;
+        mf.innerHTML = `<option value="all">すべてのデッキ</option>` + opts;
+        if (prev && (prev === 'all' || state.decks.some(d => d.id === prev))) mf.value = prev;
+      }
+    }
+
+    function jumpToManageDeck(deckId) {
+      document.getElementById('manageDeckFilter').value = deckId;
+      switchTab('manage');
+      renderManageList();
+    }
+
+    function renderManageList() {
+      const q = (document.getElementById('manageSearchInput').value || '').toLowerCase().trim();
+      const df = document.getElementById('manageDeckFilter').value || 'all';
+      const sf = document.getElementById('manageStatusFilter').value || 'all';
+
+      const list = state.cards.filter(c => {
+        if (df !== 'all' && c.deckId !== df) return false;
+        if (sf !== 'all' && c.state !== sf) return false;
+        if (q) {
+          const hay = `${c.front} ${c.back} ${c.example || ''} ${c.exampleJa || ''} ${c.note || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('manageCountLabel').textContent = `表示中 ${list.length} 枚 / 全 ${state.cards.length} 枚`;
+      const el = document.getElementById('manageCardList');
+      if (!list.length) {
+        el.innerHTML = `<div style="text-align:center; padding:20px; font-size:12px; color:var(--text-sub);">該当するカードがありません</div>`;
+        return;
+      }
+      const stLabel = { new: '新規', learning: '学習中', review: '復習' };
+      const deckMap = Object.fromEntries(state.decks.map(d => [d.id, d.name]));
+      el.innerHTML = list.map(c => `
+        <div class="browser-card">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px;">
+            <div style="min-width:0; flex:1;">
+              <div style="font-size:13px; font-weight:800; word-break:break-word;">${escapeHtml(c.front)}</div>
+              <div style="font-size:12px; color:var(--accent); margin-top:3px; word-break:break-word;">${escapeHtml(c.back)}</div>
+              ${c.example ? `<div style="font-size:11px; color:var(--text-sub); margin-top:3px; word-break:break-word;">例: ${escapeHtml(c.example)}</div>` : ''}
+              <div style="font-size:10px; color:var(--text-muted); margin-top:4px;">${escapeHtml(deckMap[c.deckId] || '')} ・ ${stLabel[c.state] || c.state} ・ 間隔 ${c.interval}日</div>
+            </div>
+            <button class="btn btn-secondary btn-sm" onclick="openEditCardModal('${c.id}')">編集</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderStats() {
+      const todayRev = state.reviewLogs[getDateStr(0)]?.reviewed || 0;
+      let totalRev = 0, totalCorrect = 0;
+      Object.values(state.reviewLogs).forEach(l => {
+        totalRev += (l.reviewed || 0);
+        totalCorrect += (l.correct || 0);
+      });
+      const retention = totalRev > 0 ? Math.round((totalCorrect / totalRev) * 100) : 0;
+
+      document.getElementById('stStreak').textContent = `${getStreakDays()}日`;
+      document.getElementById('stTodayCount').textContent = `${todayRev}枚`;
+      document.getElementById('stRetention').textContent = `${retention}%`;
+      document.getElementById('stTotalCards').textContent = `${state.cards.length}枚`;
+
+      let revC = 0, lrnC = 0, newC = 0;
+      state.cards.forEach(c => {
+        if (c.state === 'review') revC++;
+        else if (c.state === 'learning') lrnC++;
+        else newC++;
+      });
+      const tot = state.cards.length || 1;
+      document.getElementById('segReview').style.width = `${(revC / tot) * 100}%`;
+      document.getElementById('segLearn').style.width = `${(lrnC / tot) * 100}%`;
+      document.getElementById('segNew').style.width = `${(newC / tot) * 100}%`;
+      document.getElementById('legReview').textContent = `習得/復習: ${revC}`;
+      document.getElementById('legLearn').textContent = `学習中: ${lrnC}`;
+      document.getElementById('legNew').textContent = `新規: ${newC}`;
+
+      const counts = [];
+      let maxV = 1;
+      for (let i = 13; i >= 0; i--) {
+        const ds = getDateStr(-i);
+        const v = state.reviewLogs[ds]?.reviewed || 0;
+        if (v > maxV) maxV = v;
+        counts.push({ ds, v });
+      }
+      document.getElementById('chart14Days').innerHTML = counts.map((item, idx) => {
+        const h = item.v > 0 ? Math.max(8, Math.round((item.v / maxV) * 100)) : 3;
+        const lbl = idx % 2 === 1 ? item.ds.slice(8) : '';
+        return `
+          <div class="bar-col">
+            <div style="font-size:9px; font-weight:700; color:var(--text-sub);">${item.v > 0 ? item.v : ''}</div>
+            <div class="bar-track"><div class="bar-fill" style="height:${h}%; opacity:${item.v > 0 ? 1 : 0.25};"></div></div>
+            <div class="bar-lbl">${lbl}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderSettings() {
+      document.getElementById('dailyNewLimitInput').value = state.settings.dailyNewLimit || 20;
+      document.getElementById('dailyReviewLimitInput').value = state.settings.dailyReviewLimit || 200;
+      document.getElementById('mixModeSelect').value = state.settings.mixMode || 'mix';
+      document.getElementById('swLookahead').classList.toggle('on', Boolean(state.settings.lookahead));
+
+      document.getElementById('swAutoSpeakDefault').classList.toggle('on', Boolean(state.settings.autoSpeak));
+      document.getElementById('audioLangSelect').value = state.settings.audioLang || 'auto';
+      document.getElementById('audioRateSelect').value = String(state.settings.audioRate || 1.0);
+
+      document.getElementById('apiKeyInput').value = state.api.key || '';
+      document.getElementById('endpointSelect').value = state.api.endpoint || 'aistudio';
+      document.getElementById('modelInput').value = state.api.model || 'gemini-3.5-flash-lite';
+    }
+
+    /* =========================================================
+       8. デッキ操作・タブ切替
+       ========================================================= */
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+      document.getElementById(`view-${tab}`).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      window.scrollTo({ top: 0, behavior: 'instant' });
+    }
+
+    function openDeckModal(deckId = null) {
+      const sw = document.getElementById('swDeckAutoSpeak');
+      if (deckId) {
+        const d = state.decks.find(x => x.id === deckId);
+        if (!d) return;
+        document.getElementById('deckModalTitle').textContent = 'デッキを編集';
+        document.getElementById('editDeckId').value = d.id;
+        document.getElementById('deckNameInput').value = d.name;
+        sw.classList.toggle('on', Boolean(d.autoSpeak));
+      } else {
+        document.getElementById('deckModalTitle').textContent = '新しいデッキを作成';
+        document.getElementById('editDeckId').value = '';
+        document.getElementById('deckNameInput').value = '';
+        sw.classList.toggle('on', Boolean(state.settings.autoSpeak));
+      }
+      openModal('deckModal');
+    }
+
+    function saveDeck() {
+      const id = document.getElementById('editDeckId').value;
+      const name = document.getElementById('deckNameInput').value.trim();
+      const autoSpeak = document.getElementById('swDeckAutoSpeak').classList.contains('on');
+      if (!name) { showToast('デッキ名を入力してください'); return; }
+      if (id) {
+        const d = state.decks.find(x => x.id === id);
+        if (d) { d.name = name; d.autoSpeak = autoSpeak; }
+      } else {
+        state.decks.push({ id: 'd_' + Date.now(), name, autoSpeak, createdAt: Date.now() });
+      }
+      saveState();
+      closeModal('deckModal');
+      renderAll();
+      showToast('デッキを保存しました');
+    }
+
+    function openDeleteDeckModal(deckId) {
+      const d = state.decks.find(x => x.id === deckId);
+      if (!d) return;
+      pendingDeleteDeckId = deckId;
+      const cnt = state.cards.filter(c => c.deckId === deckId).length;
+      document.getElementById('deleteDeckText').textContent = `「${d.name}」（カード ${cnt} 枚）を完全に削除します。よろしいですか？`;
+      openModal('deleteDeckModal');
+    }
+
+    function confirmDeleteDeck() {
+      if (!pendingDeleteDeckId) return;
+      state.decks = state.decks.filter(d => d.id !== pendingDeleteDeckId);
+      state.cards = state.cards.filter(c => c.deckId !== pendingDeleteDeckId);
+      pendingDeleteDeckId = null;
+      saveState();
+      closeModal('deleteDeckModal');
+      renderAll();
+      showToast('デッキを削除しました');
+    }
+
+    /* =========================================================
+       9. 学習セッション（v3スケジューラ・クールダウン・Undo・デッキ別音声）
+       ========================================================= */
+    function stopCooldownTimer() {
+      if (cooldownInterval) {
+        clearInterval(cooldownInterval);
+        cooldownInterval = null;
+      }
+    }
+
+    function updateStudyAutoSpeakButton() {
+      const deck = state.decks.find(d => d.id === studySession.deckId);
+      const btn = document.getElementById('btnStudyAutoSpeak');
+      if (!deck || !btn) return;
+      const on = Boolean(deck.autoSpeak);
+      btn.textContent = on ? '🔊' : '🔇';
+      btn.classList.toggle('audio-on', on);
+    }
+
+    function toggleStudyDeckAutoSpeak() {
+      const deck = state.decks.find(d => d.id === studySession.deckId);
+      if (!deck) return;
+      deck.autoSpeak = !deck.autoSpeak;
+      saveState();
+      updateStudyAutoSpeakButton();
+      renderDecks();
+      showToast(`このデッキの自動音声を${deck.autoSpeak ? 'ON' : 'OFF'}にしました`);
+    }
+
+    function startStudy(deckId) {
+      const deck = state.decks.find(d => d.id === deckId);
+      if (!deck) return;
+      studySession = {
+        active: true,
+        deckId,
+        currentCard: null,
+        revealed: false,
+        lastCardId: null,
+        mixCounter: 0,
+        undoStack: []
+      };
+      document.getElementById('studyDeckTitle').textContent = deck.name;
+      updateStudyAutoSpeakButton();
+      document.getElementById('studyOverlay').classList.add('open');
+      loadNextStudyCard(false);
+    }
+
+    function closeStudy() {
+      stopCooldownTimer();
+      studySession.active = false;
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      document.getElementById('studyOverlay').classList.remove('open');
+      renderAll();
+    }
+
+    function formatClozeHtml(text, revealed) {
+      const safe = escapeHtml(text);
+      return safe.replace(/\{\{c\d+::(.*?)(?:::(.*?))?\}\}/g, (_, ans, hint) => {
+        if (revealed) return `<span class="cloze-revealed">${ans}</span>`;
+        return `<span class="cloze-blank">[ ${hint ? hint : '...'} ]</span>`;
+      });
+    }
+
+    function loadNextStudyCard(forceWaiting = false) {
+      stopCooldownTimer();
+      const counts = getDeckCounts(studySession.deckId);
+      document.getElementById('sqNew').textContent = `新規: ${counts.newCnt}`;
+      document.getElementById('sqLearn').textContent = `学習中: ${counts.learnCnt}`;
+      document.getElementById('sqReview').textContent = `復習: ${counts.revCnt}`;
+      document.getElementById('btnStudyUndo').disabled = studySession.undoStack.length === 0;
+
+      const next = pickNextStudyCandidate(studySession.deckId, forceWaiting);
+      const cardBox = document.getElementById('flashcardBox');
+      const coolBox = document.getElementById('studyCooldownBox');
+      const doneBox = document.getElementById('studyDoneBox');
+      const footer = document.getElementById('studyFooter');
+
+      if (next.type === 'cooldown') {
+        studySession.currentCard = null;
+        cardBox.style.display = 'none';
+        doneBox.style.display = 'none';
+        coolBox.style.display = 'block';
+        footer.style.display = 'none';
+        document.getElementById('btnStudyEdit').disabled = true;
+
+        const targetDue = next.nextCard.dueDate;
+        const tick = () => {
+          const remMs = Math.max(0, targetDue - Date.now());
+          const sec = Math.ceil(remMs / 1000);
+          const m = String(Math.floor(sec / 60)).padStart(2, '0');
+          const s = String(sec % 60).padStart(2, '0');
+          document.getElementById('cooldownTimerText').textContent = `${m}:${s}`;
+          if (remMs <= 0) {
+            stopCooldownTimer();
+            loadNextStudyCard(false);
+          }
+        };
+        tick();
+        cooldownInterval = setInterval(tick, 500);
+        return;
+      }
+
+      if (next.type === 'done') {
+        studySession.currentCard = null;
+        cardBox.style.display = 'none';
+        coolBox.style.display = 'none';
+        doneBox.style.display = 'block';
+        footer.style.display = 'none';
+        document.getElementById('btnStudyEdit').disabled = true;
+
+        const extBtn = document.getElementById('btnExtendStudy');
+        if (counts.hasHiddenRemaining) {
+          document.getElementById('studyDoneSub').textContent = `本日の上限に達しました（デッキ内に残りカードがあります）。`;
+          extBtn.style.display = 'inline-flex';
+        } else {
+          document.getElementById('studyDoneSub').textContent = `このデッキの期限到来カードはすべて完了しています！`;
+          extBtn.style.display = 'none';
+        }
+        return;
+      }
+
+      // 通常カード表示
+      const card = next.card;
+      studySession.currentCard = card;
+      studySession.revealed = false;
+      studySession._pickedNewInMix = Boolean(next.pickedNewInMix);
+      studySession._pickedRevInMix = Boolean(next.pickedRevInMix);
+
+      cardBox.style.display = 'flex';
+      coolBox.style.display = 'none';
+      doneBox.style.display = 'none';
+      footer.style.display = 'block';
+      document.getElementById('btnStudyEdit').disabled = false;
+
+      const isCloze = card.type === 'cloze' || /\{\{c\d+::/.test(card.front);
+      document.getElementById('fcTypeBadge').textContent = isCloze ? '穴埋め' : '通常';
+      document.getElementById('fcFront').innerHTML = isCloze
+        ? formatClozeHtml(card.front, false)
+        : escapeHtml(card.front);
+
+      document.getElementById('fcAnswerArea').style.display = 'none';
+      document.getElementById('btnShowAnswer').style.display = 'inline-flex';
+      document.getElementById('rateBtnGrid').style.display = 'none';
+
+      // デッキごとの autoSpeak を参照して自動読み上げ
+      const deck = state.decks.find(d => d.id === studySession.deckId);
+      if (deck && deck.autoSpeak) {
+        setTimeout(() => speakText(card.front), 180);
+      }
+    }
+
+    function forceStudyWaitingCard() {
+      loadNextStudyCard(true);
+    }
+
+    function extendTodayLimits() {
+      const ds = getDateStr(0);
+      if (!state.dailyExtra[ds]) state.dailyExtra[ds] = {};
+      if (!state.dailyExtra[ds][studySession.deckId]) {
+        state.dailyExtra[ds][studySession.deckId] = { extraNew: 0, extraReview: 0 };
+      }
+      state.dailyExtra[ds][studySession.deckId].extraNew += 10;
+      state.dailyExtra[ds][studySession.deckId].extraReview += 20;
+      saveState();
+      showToast('今日の上限を延長しました（新規+10 / 復習+20）');
+      loadNextStudyCard(false);
+    }
+
+    function onCardSurfaceTap() {
+      if (!studySession.revealed) revealStudyAnswer();
+    }
+
+    function revealStudyAnswer() {
+      const card = studySession.currentCard;
+      if (!card || studySession.revealed) return;
+      studySession.revealed = true;
+
+      const isCloze = card.type === 'cloze' || /\{\{c\d+::/.test(card.front);
+      if (isCloze) {
+        document.getElementById('fcFront').innerHTML = formatClozeHtml(card.front, true);
+      }
+
+      const backEl = document.getElementById('fcBack');
+      backEl.textContent = card.back || '';
+      backEl.style.display = card.back ? 'block' : 'none';
+
+      const exBox = document.getElementById('fcExampleBox');
+      const exEn = document.getElementById('fcExampleEn');
+      const exJa = document.getElementById('fcExampleJa');
+      const exBtn = document.getElementById('btnSpeakExample');
+      if (card.example || card.exampleJa) {
+        exBox.style.display = 'block';
+        exEn.textContent = card.example || '';
+        exEn.style.display = card.example ? 'block' : 'none';
+        exBtn.style.display = card.example ? 'inline-flex' : 'none';
+        exJa.textContent = card.exampleJa || '';
+        exJa.style.display = card.exampleJa ? 'block' : 'none';
+      } else {
+        exBox.style.display = 'none';
+      }
+
+      const noteEl = document.getElementById('fcNote');
+      noteEl.textContent = card.note || '';
+      noteEl.style.display = card.note ? 'block' : 'none';
+
+      document.getElementById('fcAnswerArea').style.display =
+        (card.back || card.example || card.exampleJa || card.note) ? 'block' : 'none';
+
+      document.getElementById('intAgain').textContent = computeSm2Next(card, 1).label;
+      document.getElementById('intHard').textContent = computeSm2Next(card, 2).label;
+      document.getElementById('intGood').textContent = computeSm2Next(card, 3).label;
+      document.getElementById('intEasy').textContent = computeSm2Next(card, 4).label;
+
+      document.getElementById('btnShowAnswer').style.display = 'none';
+      document.getElementById('rateBtnGrid').style.display = 'grid';
+    }
+
+    function rateCurrentCard(rating) {
+      const card = studySession.currentCard;
+      if (!card) return;
+      const ds = getDateStr(0);
+      const log = getTodayLog();
+
+      // Undo用にスナップショットを保存
+      studySession.undoStack.push({
+        cardId: card.id,
+        prevCard: {
+          state: card.state, easeFactor: card.easeFactor, interval: card.interval,
+          reps: card.reps, lapses: card.lapses, dueDate: card.dueDate
+        },
+        dateStr: ds,
+        prevLog: { ...log },
+        prevLastCardId: studySession.lastCardId,
+        prevMixCounter: studySession.mixCounter
+      });
+      if (studySession.undoStack.length > 30) studySession.undoStack.shift();
+
+      const wasNew = card.state === 'new';
+      const wasReview = card.state === 'review';
+      const next = computeSm2Next(card, rating);
+
+      card.state = next.state;
+      card.easeFactor = next.easeFactor;
+      card.interval = next.interval;
+      card.reps = next.reps;
+      card.lapses = next.lapses;
+      card.dueDate = next.dueDate;
+
+      log.reviewed += 1;
+      if (rating >= 2) log.correct += 1;
+      if (wasNew) log.newStudied = (log.newStudied || 0) + 1;
+      if (wasReview) log.reviewStudied = (log.reviewStudied || 0) + 1;
+
+      studySession.lastCardId = card.id;
+      if (studySession._pickedNewInMix) studySession.mixCounter = 0;
+      else if (studySession._pickedRevInMix) studySession.mixCounter += 1;
+
+      saveState();
+      loadNextStudyCard(false);
+    }
+
+    function undoLastAnswer() {
+      if (!studySession.undoStack.length) return;
+      const snap = studySession.undoStack.pop();
+      const card = state.cards.find(c => c.id === snap.cardId);
+      if (card) Object.assign(card, snap.prevCard);
+      state.reviewLogs[snap.dateStr] = { ...snap.prevLog };
+      studySession.lastCardId = snap.prevLastCardId;
+      studySession.mixCounter = snap.prevMixCounter;
+      saveState();
+      showToast('直前の回答を元に戻しました');
+      loadNextStudyCard(false);
+    }
+
+    function editCurrentStudyCard() {
+      if (!studySession.currentCard) return;
+      openEditCardModal(studySession.currentCard.id);
+    }
+
+    /* =========================================================
+       10. カード作成・編集・インポート
+       ========================================================= */
+    function switchAddMode(mode) {
+      document.querySelectorAll('[data-add-mode]').forEach(b => b.classList.toggle('active', b.dataset.addMode === mode));
+      document.querySelectorAll('.sub-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(`add-panel-${mode}`).classList.add('active');
+    }
+
+    function setManualCardType(type) {
+      manualCardType = type;
+      document.getElementById('typeBasicBtn').classList.toggle('active', type === 'basic');
+      document.getElementById('typeClozeBtn').classList.toggle('active', type === 'cloze');
+      document.getElementById('btnClozeHelper').style.display = type === 'cloze' ? 'inline-flex' : 'none';
+      document.getElementById('mFrontLabel').textContent = type === 'cloze' ? '文章（隠す部分を {{c1::答え}} で囲む）' : '表面（単語・問題・用語）';
+    }
+
+    function insertClozeTag(textareaId) {
+      const ta = document.getElementById(textareaId);
+      const start = ta.selectionStart;
+      const end = ta.selectionEnd;
+      const val = ta.value;
+      const selected = val.slice(start, end);
+      ta.value = val.slice(0, start) + (selected ? `{{c1::${selected}}}` : `{{c1::答え}}`) + val.slice(end);
+      ta.focus();
+    }
+
+    function saveManualCard() {
+      const deckId = document.getElementById('mDeckSelect').value;
+      const front = document.getElementById('mFrontInput').value.trim();
+      const back = document.getElementById('mBackInput').value.trim();
+      const example = document.getElementById('mExampleInput').value.trim();
+      const exampleJa = document.getElementById('mExampleJaInput').value.trim();
+      const note = document.getElementById('mNoteInput').value.trim();
+      if (!deckId) { showToast('先にデッキを作成してください'); return; }
+      if (!front) { showToast('表面を入力してください'); return; }
+      if (manualCardType === 'basic' && !back) { showToast('裏面を入力してください'); return; }
+
+      state.cards.push(createCardObj({ deckId, type: manualCardType, front, back, example, exampleJa, note }));
+      saveState();
+      ['mFrontInput', 'mBackInput', 'mExampleInput', 'mExampleJaInput', 'mNoteInput'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      renderAll();
+      showToast('カードを追加しました（続けて入力できます）');
+    }
+
+    function openEditCardModal(cardId) {
+      const c = state.cards.find(x => x.id === cardId);
+      if (!c) return;
+      renderDeckSelects();
+      hideDiags();
+      document.getElementById('ecId').value = c.id;
+      document.getElementById('ecDeck').value = c.deckId;
+      document.getElementById('ecFront').value = c.front;
+      document.getElementById('ecBack').value = c.back;
+      document.getElementById('ecExample').value = c.example || '';
+      document.getElementById('ecExampleJa').value = c.exampleJa || '';
+      document.getElementById('ecNote').value = c.note || '';
+      openModal('editCardModal');
+    }
+
+    function saveEditedCard() {
+      const id = document.getElementById('ecId').value;
+      const c = state.cards.find(x => x.id === id);
+      if (!c) return;
+      c.deckId = document.getElementById('ecDeck').value;
+      c.front = document.getElementById('ecFront').value.trim();
+      c.back = document.getElementById('ecBack').value.trim();
+      c.example = document.getElementById('ecExample').value.trim();
+      c.exampleJa = document.getElementById('ecExampleJa').value.trim();
+      c.note = document.getElementById('ecNote').value.trim();
+      c.type = /\{\{c\d+::/.test(c.front) ? 'cloze' : 'basic';
+      saveState();
+      closeModal('editCardModal');
+      renderAll();
+      if (studySession.active && studySession.currentCard?.id === id) loadNextStudyCard(false);
+      showToast('カードを更新しました');
+    }
+
+    function resetSingleCardProgress() {
+      const id = document.getElementById('ecId').value;
+      const c = state.cards.find(x => x.id === id);
+      if (!c) return;
+      c.state = 'new'; c.easeFactor = 2.5; c.interval = 0; c.reps = 0; c.lapses = 0; c.dueDate = Date.now();
+      saveState();
+      renderAll();
+      showToast('学習進捗をリセットしました');
+    }
+
+    function deleteSingleCardFromEdit() {
+      const id = document.getElementById('ecId').value;
+      state.cards = state.cards.filter(c => c.id !== id);
+      saveState();
+      closeModal('editCardModal');
+      renderAll();
+      if (studySession.active) loadNextStudyCard(false);
+      showToast('カードを削除しました');
+    }
+
+    // 画像圧縮（最大1280px JPEG）
+    function handleAiImageSelect(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const maxDim = 1280;
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+            else { w = Math.round(w * maxDim / h); h = maxDim; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          aiPhotoBase64 = dataUrl.split(',')[1];
+          aiPhotoMime = 'image/jpeg';
+          document.getElementById('aiPhotoPreviewImg').src = dataUrl;
+          document.getElementById('aiPhotoPreviewBox').classList.add('show');
+          document.getElementById('btnClearAiPhoto').style.display = 'inline-flex';
+          showToast('写真を読み込みました');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    }
+
+    function clearAiPhoto() {
+      aiPhotoBase64 = null;
+      document.getElementById('aiPhotoPreviewBox').classList.remove('show');
+      document.getElementById('btnClearAiPhoto').style.display = 'none';
+    }
+
+    // TSV / CSV インポート
+    function handleImportFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        document.getElementById('impRawText').value = ev.target.result || '';
+        parseImportPreview();
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function stripHtmlTags(s) {
+      return String(s || '').replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]*>/g, '').trim();
+    }
+
+    function parseImportPreview() {
+      const raw = document.getElementById('impRawText').value.trim();
+      if (!raw) { showToast('データが空です'); return; }
+      const strip = document.getElementById('swStripHtml').classList.contains('on');
+      const lines = raw.split(/\r?\n/).filter(l => l.trim() && !l.trim().startsWith('#'));
+      const parsed = [];
+
+      lines.forEach(line => {
+        let cols = line.includes('\t') ? line.split('\t') : line.split(',');
+        cols = cols.map(c => {
+          let v = c.trim().replace(/^"(.*)"$/, '$1').replace(/""/g, '"');
+          return strip ? stripHtmlTags(v) : v;
+        });
+        if (cols[0]) {
+          parsed.push({
+            type: /\{\{c\d+::/.test(cols[0]) ? 'cloze' : 'basic',
+            front: cols[0],
+            back: cols[1] || '',
+            example: cols[2] || '',
+            exampleJa: cols[3] || '',
+            note: cols.slice(4).join('\n')
+          });
+        }
+      });
+
+      importPreviewCandidates = parsed;
+      document.getElementById('impPreviewWrap').style.display = parsed.length ? 'block' : 'none';
+      document.getElementById('impPreviewCount').textContent = `${parsed.length} 枚のカードを検出しました`;
+      document.getElementById('impPreviewList').innerHTML = parsed.slice(0, 50).map(c => `
+        <div class="preview-card-item">
+          <div style="min-width:0; flex:1;">
+            <div style="font-size:13px; font-weight:800;">${escapeHtml(c.front)}</div>
+            <div style="font-size:12px; color:var(--accent); margin-top:2px;">${escapeHtml(c.back)}</div>
+            ${c.example ? `<div style="font-size:11px; color:var(--text-sub); margin-top:2px;">例: ${escapeHtml(c.example)}</div>` : ''}
+            ${c.exampleJa ? `<div style="font-size:11px; color:var(--text-muted); margin-top:1px;">訳/補足: ${escapeHtml(c.exampleJa)}</div>` : ''}
+          </div>
+        </div>
+      `).join('');
+      if (!parsed.length) showToast('読み込める行が見つかりませんでした');
+    }
+
+    function commitImportCards() {
+      const deckId = document.getElementById('impDeckSelect').value;
+      if (!deckId || !importPreviewCandidates.length) return;
+      importPreviewCandidates.forEach(c => state.cards.push(createCardObj({ deckId, ...c })));
+      const count = importPreviewCandidates.length;
+      importPreviewCandidates = [];
+      document.getElementById('impRawText').value = '';
+      document.getElementById('impPreviewWrap').style.display = 'none';
+      saveState();
+      renderAll();
+      showToast(`${count} 枚のカードを取り込みました`);
+    }
+
+    /* =========================================================
+       11. Gemini API 連携（多分野AI単体補完 & 一括生成）
+       ========================================================= */
+    function toggleKeyVis() {
+      const inp = document.getElementById('apiKeyInput');
+      const btn = document.getElementById('btnToggleKey');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+      btn.textContent = inp.type === 'password' ? '表示' : '隠す';
+    }
+
+    function setModelPreset(m) { document.getElementById('modelInput').value = m; }
+
+    function saveApiSettings(silent = false) {
+      const key = (document.getElementById('apiKeyInput').value || '').replace(/\s+/g, '').trim();
+      const endpoint = document.getElementById('endpointSelect').value || 'aistudio';
+      const model = (document.getElementById('modelInput').value || '').trim() || 'gemini-3.5-flash-lite';
+      state.api = { ...state.api, key, endpoint, model };
+      if (!key) state.api.connected = false;
+      saveState();
+      if (!silent) showToast('API設定を保存しました');
+    }
+
+    function buildApiEndpoints(key, mode, model) {
+      const studioUrl = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+      const vertexUrl = `https://aiplatform.googleapis.com/v1/publishers/google/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(key)}`;
+      const mask = u => u.replace(/key=[^&]+/, 'key=***MASKED***');
+      if (mode === 'vertex') return [{ name: 'Vertex AI', url: vertexUrl, maskedUrl: mask(vertexUrl) }];
+      if (mode === 'auto') {
+        return [
+          { name: 'Google AI Studio (優先)', url: studioUrl, maskedUrl: mask(studioUrl) },
+          { name: 'Vertex AI (フォールバック)', url: vertexUrl, maskedUrl: mask(vertexUrl) }
+        ];
+      }
+      return [{ name: 'Google AI Studio', url: studioUrl, maskedUrl: mask(studioUrl) }];
+    }
+
+    function getErrorHint(status) {
+      if (status === 'NETWORK') return '通信エラーです。インターネット接続を確認してください。';
+      if (status === 400) return 'HTTP 400: APIキーの形式または入力内容に問題があります。';
+      if (status === 401 || status === 403) return `HTTP ${status}: 認証エラーです。エンドポイントを「Google AI Studio 優先」にして再試行してください。`;
+      if (status === 404) return 'HTTP 404: モデル名が見つかりません。使用モデルを「gemini-3.5-flash-lite」にしてお試しください。';
+      if (status === 429) return 'HTTP 429: 利用回数制限に達しました。少し待ってから再試行してください。';
+      return `HTTP ${status}: エラーが発生しました。詳細ログを確認してください。`;
+    }
+
+    async function callGemini(partsArray) {
+      const key = (state.api.key || '').replace(/\s+/g, '').trim();
+      if (!key) {
+        throw { hint: 'APIキーが未設定です。「統計・設定」タブで AQ. または AIza キーを入力して保存してください。', log: 'エラー: APIキーが空です。' };
+      }
+      const model = state.api.model || 'gemini-3.5-flash-lite';
+      const mode = state.api.endpoint || 'aistudio';
+      const keyType = key.startsWith('AQ.') ? 'AQ.キー' : key.startsWith('AIza') ? 'AIzaキー' : 'その他';
+      const maskedKey = key.length > 10 ? `${key.slice(0, 6)}...${key.slice(-4)} (${key.length}文字)` : `***`;
+      const endpoints = buildApiEndpoints(key, mode, model);
+      const attempts = [];
+
+      for (const ep of endpoints) {
+        try {
+          const res = await fetch(ep.url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ role: 'user', parts: partsArray }] })
+          });
+          const raw = await res.text();
+          let json = null;
+          try { json = JSON.parse(raw); } catch (_) {}
+          if (res.ok) {
+            const text = json?.candidates?.[0]?.content?.parts?.map(p => p.text).join('') || '';
+            return { text, model };
+          }
+          attempts.push({ name: ep.name, url: ep.maskedUrl, status: res.status, message: json?.error?.message || raw.slice(0, 350), raw: raw.slice(0, 700) });
+        } catch (err) {
+          attempts.push({ name: ep.name, url: ep.maskedUrl, status: 'NETWORK', message: err?.message || String(err), raw: String(err) });
+        }
+      }
+
+      const last = attempts[attempts.length - 1] || { status: 'UNKNOWN' };
+      const lines = [
+        `[日時] ${new Date().toLocaleString('ja-JP')}`,
+        `[キー判定] ${keyType} / ${maskedKey}`,
+        `[エンドポイント] ${mode}`,
+        `[モデル] ${model}`,
+        `--- 試行履歴 (${attempts.length}件) ---`
+      ];
+      attempts.forEach((a, i) => {
+        lines.push(`#${i + 1} ${a.name}`, `  URL: ${a.url}`, `  HTTP Status: ${a.status}`, `  Message: ${a.message}`, `  Raw: ${a.raw}`);
+      });
+      throw { hint: getErrorHint(last.status), log: lines.join('\n') };
+    }
+
+    function showDiag(prefix, err) {
+      lastDiagText = `${err.hint}\n\n${err.log}`;
+      document.getElementById(`${prefix}DiagHint`).textContent = err.hint;
+      document.getElementById(`${prefix}DiagPre`).textContent = err.log;
+      document.getElementById(`${prefix}Diag`).classList.add('show');
+    }
+
+    function hideDiags() {
+      ['settingsDiag', 'addManualDiag', 'addBulkDiag', 'editCardDiag'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('show');
+      });
+    }
+
+    function copyLastDiag() {
+      if (!lastDiagText) return;
+      showToast(copyTextSafe(lastDiagText) ? 'エラー詳細をコピーしました' : 'コピーに失敗しました');
+    }
+
+    async function testApiConnection() {
+      saveApiSettings(true);
+      hideDiags();
+      const btn = document.getElementById('btnTestApi');
+      btn.disabled = true;
+      btn.textContent = 'テスト中...';
+      try {
+        const res = await callGemini([{ text: '接続テストです。「OK」とだけ短く返してください。' }]);
+        state.api.connected = true;
+        saveState();
+        showToast(`接続成功 (${res.model})`);
+      } catch (err) {
+        state.api.connected = false;
+        saveState();
+        showDiag('settings', err);
+        showToast('接続失敗（詳細を確認してください）');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '接続テスト';
+      }
+    }
+
+    function extractJsonFromText(text) {
+      const cleaned = String(text || '').replace(/```json\s*/gi, '').replace(/```/g, '').trim();
+      const startObj = cleaned.indexOf('{');
+      const startArr = cleaned.indexOf('[');
+      let start = -1;
+      if (startArr !== -1 && (startObj === -1 || startArr < startObj)) start = startArr;
+      else start = startObj;
+      if (start === -1) throw new Error('JSONが見つかりませんでした');
+      const end = cleaned[start] === '[' ? cleaned.lastIndexOf(']') : cleaned.lastIndexOf('}');
+      return JSON.parse(cleaned.slice(start, end + 1));
+    }
+
+    // 多分野対応 AI単体補完（手動追加・編集の両方で共通利用）
+    async function aiFillSingleCard(mode) {
+      hideDiags();
+      const isEdit = mode === 'edit';
+      const frontId = isEdit ? 'ecFront' : 'mFrontInput';
+      const backId = isEdit ? 'ecBack' : 'mBackInput';
+      const exId = isEdit ? 'ecExample' : 'mExampleInput';
+      const exJaId = isEdit ? 'ecExampleJa' : 'mExampleJaInput';
+      const noteId = isEdit ? 'ecNote' : 'mNoteInput';
+      const deckSelId = isEdit ? 'ecDeck' : 'mDeckSelect';
+      const genreId = isEdit ? 'ecAiGenre' : 'mAiGenre';
+      const btnId = isEdit ? 'btnAiAssistEdit' : 'btnAiAssistSingle';
+      const diagPrefix = isEdit ? 'editCard' : 'addManual';
+
+      const front = document.getElementById(frontId).value.trim();
+      if (!front) { showToast('先に表面を入力してください'); return; }
+
+      const deckId = document.getElementById(deckSelId).value;
+      const deck = state.decks.find(d => d.id === deckId);
+      const deckName = deck ? deck.name : '';
+      const genre = document.getElementById(genreId).value || 'auto';
+
+      const genreRule = {
+        lang: 'ジャンル指定: 英単語・外国語。back=日本語の意味・品詞、example=自然な外国語例文、exampleJa=その日本語訳、note=語源・類義語・覚え方のコツ。',
+        exam: 'ジャンル指定: 資格試験・歴史・暗記科目。無理に英語例文を作らず、back=明確な定義・結論・答え、example=実務や試験での具体例・出題例、exampleJa=その具体例の解説・ひっかけポイント・背景（不要なら空文字）、note=語呂合わせや覚え方のコツ。',
+        it: 'ジャンル指定: IT・プログラミング。back=明確な役割・意味・結論、example=短いコード例またはコマンド例、exampleJa=そのコード・コマンドの動作解説や注意点（不要なら空文字）、note=関連概念や覚え方のコツ。',
+        auto: `表面のテキストとデッキ名（「${deckName}」）から、①英語・外国語 か ②資格試験・IT/プログラミング・歴史・一般暗記科目 かを自動判定してください。
+①英語・外国語の場合：back=日本語の意味・品詞、example=自然な英語例文、exampleJa=その日本語訳、note=語源・類義語・覚え方のコツ。
+②日本語の資格試験・IT/プログラミング・歴史・暗記科目の場合：無理やり英語例文を作らず、back=明確な定義・結論・答え、example=具体例・短いコード例・出題例、exampleJa=その具体例の解説・ひっかけポイント・背景（不要なら空文字）、note=語呂合わせや覚え方のコツ。`
+      }[genre];
+
+      const prompt = `あなたは学習用暗記カード作成の専門家です。以下の表面テキストに対して最適なカード内容を作成し、JSONのみを返してください。
+${genreRule}
+
+【デッキ名】${deckName || '未指定'}
+【表面】${front}
+
+出力形式（JSONのみ、余計な説明文は不要）:
+{"back":"...","example":"...","exampleJa":"...","note":"..."}`;
+
+      const btn = document.getElementById(btnId);
+      btn.disabled = true;
+      btn.textContent = '✨ 作成中...';
+      try {
+        const res = await callGemini([{ text: prompt }]);
+        const data = extractJsonFromText(res.text);
+        if (typeof data.back === 'string') document.getElementById(backId).value = data.back;
+        if (typeof data.example === 'string') document.getElementById(exId).value = data.example;
+        if (typeof data.exampleJa === 'string') document.getElementById(exJaId).value = data.exampleJa;
+        if (typeof data.note === 'string') document.getElementById(noteId).value = data.note;
+        showToast('AIがカード内容を自動入力しました');
+      } catch (err) {
+        showDiag(diagPrefix, err.hint ? err : { hint: 'AIの応答解析に失敗しました。', log: String(err) });
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✨ AIで裏面・例文を自動作成';
+      }
+    }
+
+    // AI一括生成（テキスト / 写真）
+    async function runAiBulkGenerate() {
+      hideDiags();
+      const sourceText = document.getElementById('aiSourceText').value.trim();
+      if (!sourceText && !aiPhotoBase64) {
+        showToast('写真を選ぶか、テキストを入力してください');
+        return;
+      }
+      const cardType = document.getElementById('aiCardType').value;
+      const count = document.getElementById('aiCardCount').value;
+      const btn = document.getElementById('btnRunAiBulk');
+      btn.disabled = true;
+      btn.textContent = '✨ AIがカードを生成中...';
+
+      const typeInstruction = cardType === 'cloze'
+        ? '形式は穴埋め（Cloze）。frontの重要語句を {{c1::答え}} で囲み、backに補足訳・結論、exampleに例文/具体例、exampleJaに日本語訳/補足、noteに覚え方を入れてください。'
+        : '形式は通常の一問一答。frontに単語・用語・問題、backに意味・定義・答え、exampleに例文/具体例/コード例、exampleJaにその日本語訳/補足（不要なら空文字）、noteに覚え方を入れてください。';
+
+      const prompt = `提供されたテキストや画像の内容から、暗記学習に最適なフラッシュカードを最大${count}枚作成してください。語学なら例文と日本語訳を、資格・IT・暗記科目なら具体例と補足を入れてください。
+${typeInstruction}
+必ず以下のJSON配列のみを出力してください（余計な説明文は不要）。
+[{"front":"...","back":"...","example":"...","exampleJa":"...","note":"..."}]
+${sourceText ? `\n【入力テキスト】\n${sourceText}` : ''}`;
+
+      const parts = [{ text: prompt }];
+      if (aiPhotoBase64) parts.push({ inline_data: { mime_type: aiPhotoMime, data: aiPhotoBase64 } });
+
+      try {
+        const res = await callGemini(parts);
+        const arr = extractJsonFromText(res.text);
+        if (!Array.isArray(arr) || !arr.length) throw new Error('カード候補が生成されませんでした');
+        aiPreviewCandidates = arr.map(x => ({
+          selected: true,
+          type: cardType === 'cloze' || /\{\{c\d+::/.test(x.front || '') ? 'cloze' : 'basic',
+          front: String(x.front || '').trim(),
+          back: String(x.back || '').trim(),
+          example: String(x.example || '').trim(),
+          exampleJa: String(x.exampleJa || '').trim(),
+          note: String(x.note || '').trim()
+        })).filter(x => x.front);
+        renderAiPreviewList();
+        showToast(`${aiPreviewCandidates.length}枚の候補を生成しました`);
+      } catch (err) {
+        showDiag('addBulk', err.hint ? err : { hint: 'AI応答のJSON解析に失敗しました。もう一度お試しください。', log: String(err) });
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✨ カード候補を生成する';
+      }
+    }
+
+    function renderAiPreviewList() {
+      document.getElementById('aiPreviewWrap').style.display = aiPreviewCandidates.length ? 'block' : 'none';
+      document.getElementById('aiPreviewTitle').textContent = `生成された候補 (${aiPreviewCandidates.length}枚)`;
+      document.getElementById('aiPreviewList').innerHTML = aiPreviewCandidates.map((c, idx) => `
+        <div class="preview-card-item">
+          <input type="checkbox" ${c.selected ? 'checked' : ''} onchange="aiPreviewCandidates[${idx}].selected = this.checked">
+          <div style="min-width:0; flex:1;">
+            <div style="font-size:13px; font-weight:800;">${escapeHtml(c.front)}</div>
+            <div style="font-size:12px; color:var(--accent); margin-top:2px;">${escapeHtml(c.back)}</div>
+            ${c.example ? `<div style="font-size:11px; color:var(--text-sub); margin-top:2px;">例: ${escapeHtml(c.example)}</div>` : ''}
+            ${c.exampleJa ? `<div style="font-size:11px; color:var(--text-muted); margin-top:1px;">訳/補足: ${escapeHtml(c.exampleJa)}</div>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function toggleAllAiPreview() {
+      const allOn = aiPreviewCandidates.every(c => c.selected);
+      aiPreviewCandidates.forEach(c => { c.selected = !allOn; });
+      renderAiPreviewList();
+    }
+
+    function commitAiPreviewCards() {
+      const deckId = document.getElementById('aiDeckSelect').value;
+      if (!deckId) { showToast('追加先デッキを選択してください'); return; }
+      const chosen = aiPreviewCandidates.filter(c => c.selected);
+      if (!chosen.length) { showToast('追加するカードにチェックを入れてください'); return; }
+      chosen.forEach(c => state.cards.push(createCardObj({ deckId, ...c })));
+      aiPreviewCandidates = [];
+      document.getElementById('aiPreviewWrap').style.display = 'none';
+      document.getElementById('aiSourceText').value = '';
+      clearAiPhoto();
+      saveState();
+      renderAll();
+      showToast(`${chosen.length} 枚のカードをデッキに追加しました`);
+    }
+
+    /* =========================================================
+       12. 設定・バックアップ・初期化
+       ========================================================= */
+    function toggleDefaultAutoSpeak() {
+      state.settings.autoSpeak = !state.settings.autoSpeak;
+      saveState();
+      renderSettings();
+    }
+
+    function toggleLookahead() {
+      state.settings.lookahead = !state.settings.lookahead;
+      saveState();
+      renderSettings();
+    }
+
+    function saveStudySettings() {
+      state.settings.dailyNewLimit = Math.max(1, parseInt(document.getElementById('dailyNewLimitInput').value, 10) || 20);
+      state.settings.dailyReviewLimit = Math.max(1, parseInt(document.getElementById('dailyReviewLimitInput').value, 10) || 200);
+      state.settings.mixMode = document.getElementById('mixModeSelect').value || 'mix';
+      state.settings.audioLang = document.getElementById('audioLangSelect').value;
+      state.settings.audioRate = parseFloat(document.getElementById('audioRateSelect').value) || 1.0;
+      saveState();
+      renderDecks();
+      showToast('設定を保存しました');
+    }
+
+    function exportJsonFile() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `anki-pro-backup-${getDateStr(0)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('JSONバックアップを保存しました');
+    }
+
+    function exportTsvFile() {
+      const clean = s => String(s || '').replace(/\t/g, ' ').replace(/\r?\n/g, '<br>');
+      const lines = state.cards.map(c => `${clean(c.front)}\t${clean(c.back)}\t${clean(c.example)}\t${clean(c.exampleJa)}\t${clean(c.note)}`);
+      const blob = new Blob([lines.join('\n')], { type: 'text/tab-separated-values;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `anki-pro-export-${getDateStr(0)}.tsv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('PC版Anki用TSVファイルを書き出しました');
+    }
+
+    function importJsonFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => applyJsonRestore(ev.target.result);
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function importJsonText() {
+      const raw = document.getElementById('importJsonArea').value.trim();
+      if (applyJsonRestore(raw)) closeModal('importJsonModal');
+    }
+
+    function applyJsonRestore(raw) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.decks) || !Array.isArray(parsed.cards)) throw new Error('invalid');
+        const mergedSettings = { ...DEFAULT_STATE.settings, ...(parsed.settings || {}) };
+        const decks = parsed.decks.map(d => ({
+          ...d,
+          autoSpeak: typeof d.autoSpeak === 'boolean' ? d.autoSpeak : mergedSettings.autoSpeak
+        }));
+        const cards = parsed.cards.map(c => ({ example: '', exampleJa: '', ...c }));
+        state = {
+          ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
+          ...parsed,
+          settings: mergedSettings,
+          api: { ...DEFAULT_STATE.api, ...(parsed.api || {}) },
+          decks,
+          cards
+        };
+        saveState();
+        applyTheme(state.theme, false);
+        renderAll();
+        showToast('データを復元しました');
+        return true;
+      } catch (e) {
+        showToast('JSONの形式が正しくありません');
+        return false;
+      }
+    }
+
+    function confirmReset() {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem('anki_pro_v1_state');
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      saveState();
+      closeModal('resetModal');
+      hideDiags();
+      applyTheme(state.theme, false);
+      renderAll();
+      showToast('全データを初期化しました');
+    }
+
+    /* =========================================================
+       13. 起動処理 & スプラッシュ解除
+       ========================================================= */
+    document.addEventListener('DOMContentLoaded', () => {
+      applyTheme(state.theme, false);
+      renderAll();
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          const sp = document.getElementById('appSplash');
+          if (sp) sp.classList.add('fade-out');
+        }, 240);
+      });
+    });
+  </script>
+</body>
+</html>
